@@ -1,0 +1,1770 @@
+{
+"items": [
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Ember Road",
+"status": "Done",
+"seen": 48,
+"total": 48,
+"seasons": 3,
+"rating": 8.9,
+"rewatches": 1,
+"rel": [
+{
+"n": "Ember Road",
+"s": "Finished",
+"a": "2018-04",
+"b": "2018-09"
+},
+{
+"n": "Ember Road Season 2",
+"s": "Finished",
+"a": "2020-01",
+"b": "2020-06"
+},
+{
+"n": "Ember Road: The Ash Gate",
+"s": "Finished",
+"a": "2021-07",
+"b": "",
+"m": 1
+},
+{
+"n": "Ember Road Final Season",
+"s": "Finished",
+"a": "2022-10",
+"b": "2023-03"
+}
+],
+"id": 1
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Skyforge Academy",
+"status": "On Going",
+"seen": 31,
+"total": 75,
+"seasons": 3,
+"rating": 8.2,
+"id": 2
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Nine Tides",
+"status": "On Hold",
+"seen": 64,
+"total": 110,
+"seasons": 4,
+"rating": 7.6,
+"note": "Continue after the island arc",
+"id": 3
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Ironleaf",
+"status": "Done",
+"seen": 24,
+"total": 24,
+"seasons": 2,
+"rating": 8.4,
+"id": 4
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "The Last Cartographer",
+"status": "Done",
+"seen": 26,
+"total": 26,
+"seasons": 2,
+"rating": 9.1,
+"id": 5
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Kitsune Express",
+"status": "Done",
+"seen": 13,
+"total": 13,
+"seasons": 1,
+"rating": 8.7,
+"id": 6
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Static Heart",
+"status": "On Going",
+"seen": 9,
+"total": 24,
+"seasons": 1,
+"rating": 7.9,
+"id": 7
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Hollow Crown League",
+"status": "On Hold",
+"seen": 40,
+"total": 52,
+"seasons": 2,
+"rating": 7.2,
+"id": 8
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Moonlit Ronin",
+"status": "Dropped",
+"seen": 12,
+"total": 50,
+"seasons": 1,
+"rating": 5.5,
+"id": 9
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Granite Fist",
+"status": "Done",
+"seen": 75,
+"total": 75,
+"seasons": 3,
+"rating": 8.0,
+"id": 10
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Zero Gravity Kitchen",
+"status": "Done",
+"seen": 12,
+"total": 12,
+"seasons": 1,
+"rating": 8.8,
+"id": 11
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Dragon Postal Service",
+"status": "Done",
+"seen": 39,
+"total": 39,
+"seasons": 3,
+"rating": 9.3,
+"rewatches": 2,
+"movies": 1,
+"id": 12
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Paper Tigers",
+"status": "About To",
+"seen": 0,
+"total": 8,
+"seasons": 1,
+"id": 13
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Storm Courier",
+"status": "On Going",
+"seen": 120,
+"total": 150,
+"seasons": 2,
+"rating": 9.0,
+"movies": 1,
+"release": "Season 3 in 2027",
+"rel": [
+{
+"n": "Storm Courier",
+"s": "Finished",
+"a": "2021-10",
+"b": "2023-09"
+},
+{
+"n": "Storm Courier: Eye of the Gale",
+"s": "Finished",
+"a": "2024-08",
+"b": "",
+"m": 1
+},
+{
+"n": "Storm Courier Season 2",
+"s": "Airing now",
+"a": "2026-04",
+"b": ""
+},
+{
+"n": "Storm Courier Season 3",
+"s": "Coming",
+"a": "2027-10",
+"b": ""
+}
+],
+"id": 14
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Naruto",
+"status": "On Going",
+"seen": 264,
+"total": 481,
+"seasons": 2,
+"rating": 8.5,
+"id": 15
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Clockwork Harbor",
+"status": "About To",
+"seen": 0,
+"total": 22,
+"seasons": 1,
+"id": 16
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "Deep Sea Detectives",
+"status": "About To",
+"seen": 0,
+"total": 25,
+"seasons": 2,
+"id": 17
+},
+{
+"list": "anime",
+"kind": "shonen",
+"name": "The Endless Trail",
+"status": "Dropped",
+"seen": 312,
+"total": 980,
+"seasons": 19,
+"rating": 6.8,
+"movies": 12,
+"id": 18
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "Umbrella for Two",
+"status": "Done",
+"seen": 12,
+"total": 12,
+"seasons": 1,
+"rating": 9.2,
+"rewatches": 1,
+"id": 19
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "Platform Nine, 6:45 PM",
+"status": "Done",
+"seen": 13,
+"total": 13,
+"seasons": 1,
+"rating": 8.6,
+"id": 20
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "Letters to the Lighthouse",
+"status": "Done",
+"seen": 24,
+"total": 24,
+"seasons": 2,
+"rating": 9.4,
+"id": 21
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "My Rival Is My Study Partner",
+"status": "On Going",
+"seen": 5,
+"total": 12,
+"seasons": 1,
+"rating": 8.1,
+"id": 22
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "The Transfer Student Who Borrowed My Notes Every Day",
+"status": "Done",
+"seen": 12,
+"total": 12,
+"seasons": 1,
+"rating": 7.8,
+"id": 23
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "Cherry Lane Bakery",
+"status": "Done",
+"seen": 26,
+"total": 26,
+"seasons": 2,
+"rating": 8.9,
+"id": 24
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "Between Two Songs",
+"status": "On Hold",
+"seen": 14,
+"total": 25,
+"seasons": 2,
+"rating": 7.4,
+"id": 25
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "Winter Bus Stop",
+"status": "Done",
+"seen": 12,
+"total": 12,
+"seasons": 1,
+"rating": 8.3,
+"id": 26
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "Half a Secret",
+"status": "Dropped",
+"seen": 3,
+"total": 12,
+"seasons": 1,
+"rating": 5.0,
+"id": 27
+},
+{
+"list": "anime",
+"kind": "romance",
+"name": "Rooftop Constellations",
+"status": "About To",
+"seen": 0,
+"total": 13,
+"seasons": 1,
+"id": 28
+},
+{
+"list": "want",
+"kind": "shonen",
+"name": "Orbit Breakers",
+"genre": "Mecha / Political Drama",
+"vibe": "Tactical Mind Games",
+"story": "Two pilots from rival moons find out that their war was planned by the same person.",
+"total": 26,
+"topic": "Peak Sci-Fi, Mecha & Mind-Benders",
+"id": 29
+},
+{
+"list": "want",
+"kind": "shonen",
+"name": "The Salt Kingdom",
+"genre": "Historical / Drama",
+"vibe": "Slow and Thoughtful",
+"story": "A cook’s son walks across a dried-up sea to return a stolen crown.",
+"total": 48,
+"topic": "Deep Masterpieces",
+"id": 30
+},
+{
+"list": "want",
+"kind": "shonen",
+"name": "Neon Pilgrims",
+"genre": "Action / Cyberpunk",
+"vibe": "Fast and Stylish",
+"story": "Three couriers cross a city that rebuilds itself every night.",
+"total": 12,
+"topic": "Modern Shonen Hits",
+"id": 31
+},
+{
+"list": "want",
+"kind": "shonen",
+"name": "Thunder Monk Rin",
+"genre": "Action / Adventure",
+"vibe": "Classic Hero Journey",
+"story": "Rin trains on nine mountains to win back the name of her temple.",
+"total": 220,
+"topic": "Battle Classics",
+"id": 32
+},
+{
+"list": "want",
+"kind": "shonen",
+"name": "Second Serve",
+"genre": "Sports",
+"vibe": "Never Give Up",
+"story": "A volleyball team with only six players enters the national cup.",
+"total": 36,
+"topic": "Sports & Strategy",
+"id": 33
+},
+{
+"list": "want",
+"kind": "shonen",
+"name": "Part-Time Demon Lord",
+"genre": "Comedy / Fantasy",
+"vibe": "Pure Chaos",
+"story": "The demon lord needs rent money, so he works at a grocery store.",
+"total": 24,
+"topic": "Comedy, Satire & Chaos",
+"id": 34
+},
+{
+"list": "want",
+"kind": "shonen",
+"name": "Respawn Village",
+"genre": "Isekai / Gaming",
+"vibe": "Cozy Adventure",
+"story": "A game tester wakes up in the tutorial village and decides to stay there.",
+"total": 13,
+"topic": "Isekai & Gaming",
+"id": 35
+},
+{
+"list": "want",
+"kind": "shonen",
+"name": "The Quiet Below",
+"genre": "Horror / Survival",
+"vibe": "Dark and Tense",
+"story": "Miners hear knocking from a tunnel that nobody has dug yet.",
+"total": 12,
+"topic": "Dark Fantasy, Survival & Horror",
+"id": 36
+},
+{
+"list": "want",
+"kind": "romance",
+"name": "Definitely Not a Date",
+"genre": "Romantic Comedy",
+"vibe": "Funny and Awkward",
+"story": "Two friends keep a list of reasons why this is not a date. The list gets short.",
+"total": 12,
+"id": 37
+},
+{
+"list": "want",
+"kind": "romance",
+"name": "The Tea Shop at Four",
+"genre": "Slice of Life",
+"vibe": "Wholesome",
+"story": "Every day at four the same customer orders a tea that is not on the menu.",
+"total": 13,
+"id": 38
+},
+{
+"list": "want",
+"kind": "romance",
+"name": "Until the Last Train",
+"genre": "Drama, Music",
+"vibe": "Bittersweet",
+"story": "A pianist and a train driver meet only on the last ride of the day.",
+"total": 22,
+"id": 39
+},
+{
+"list": "want",
+"kind": "romance",
+"name": "Class 2-B Has a Ghost",
+"genre": "School, Supernatural",
+"vibe": "Sweet and Mysterious",
+"story": "The empty chair in class 2-B answers when the teacher reads the names.",
+"total": 24,
+"id": 40
+},
+{
+"list": "want",
+"kind": "romance",
+"name": "Signal From Tomorrow",
+"genre": "Sci-Fi, Romance",
+"vibe": "Emotional",
+"story": "Her old radio picks up a boy who lives exactly one day ahead.",
+"total": 11,
+"id": 41
+},
+{
+"list": "want",
+"kind": "romance",
+"name": "Five Roommates, One Kitchen",
+"genre": "Harem, Comedy",
+"vibe": "Loud and Warm",
+"story": "Four sisters and one very tired cook share a tiny kitchen.",
+"total": 25,
+"id": 42
+},
+{
+"list": "want",
+"kind": "romance",
+"name": "The Color of Rain",
+"genre": "Drama",
+"vibe": "Heartbreaking",
+"story": "A painter who sees only grey meets someone who describes colours for a living.",
+"movie": true,
+"id": 43
+},
+{
+"list": "want",
+"kind": "romance",
+"name": "Lantern Chronicles",
+"genre": "Supernatural, Mystery",
+"vibe": "Talkative and Clever",
+"story": "A series in seven parts. Each lantern in the old town keeps one unsaid sentence.",
+"total": 64,
+"parts": [
+{
+"name": "Lantern Tale",
+"arc": "I",
+"total": 12,
+"type": "Season-1"
+},
+{
+"name": "Lantern Tale: First Light",
+"arc": "I",
+"total": 1,
+"type": "Movie"
+},
+{
+"name": "Lantern Tale: Paper Moon",
+"arc": "I",
+"total": 11,
+"type": "Season-1"
+},
+{
+"name": "Second Lantern",
+"arc": "II",
+"total": 24,
+"type": "Season-1"
+},
+{
+"name": "Second Lantern: The Bridge",
+"arc": "II",
+"total": 1,
+"type": "Movie"
+},
+{
+"name": "Last Lantern",
+"arc": "III",
+"total": 13,
+"type": "Season-1"
+},
+{
+"name": "Last Lantern: Epilogue",
+"arc": "III",
+"total": 2,
+"type": "Season-1"
+}
+],
+"id": 44
+},
+{
+"list": "drama",
+"kind": "k",
+"name": "Office Hours",
+"status": "Done",
+"seen": 16,
+"total": 16,
+"vibe": "Lawyer × night guard",
+"rating": 8.8,
+"min": 65,
+"id": 45
+},
+{
+"list": "drama",
+"kind": "k",
+"name": "The Baker Upstairs",
+"status": "Done",
+"seen": 12,
+"total": 12,
+"vibe": "Neighbours, comedy",
+"rating": 8.4,
+"min": 60,
+"id": 46
+},
+{
+"list": "drama",
+"kind": "k",
+"name": "Late Checkout",
+"status": "On Going",
+"seen": 4,
+"total": 16,
+"vibe": "Hotel manager × guest",
+"rating": 0,
+"min": 70,
+"id": 47
+},
+{
+"list": "drama",
+"kind": "k",
+"name": "Second Umbrella",
+"status": "About To",
+"seen": 0,
+"total": 12,
+"vibe": "Childhood friends",
+"rating": 0,
+"id": 48
+},
+{
+"list": "drama",
+"kind": "k",
+"name": "Contract Neighbours",
+"status": "About To",
+"seen": 0,
+"total": 16,
+"vibe": "Enemies to lovers",
+"rating": 0,
+"id": 49
+},
+{
+"list": "drama",
+"kind": "c",
+"name": "Spring Over the Canal",
+"status": "Done",
+"seen": 24,
+"total": 24,
+"vibe": "Slow romance",
+"rating": 8.1,
+"min": 45,
+"id": 50
+},
+{
+"list": "drama",
+"kind": "c",
+"name": "Jade Garden Letters",
+"status": "About To",
+"seen": 0,
+"total": 30,
+"vibe": "Historical",
+"rating": 0,
+"id": 51
+},
+{
+"list": "manga",
+"kind": "manga",
+"name": "Ink and Thunder",
+"status": "Done",
+"total": 120,
+"release": "Finished",
+"seen": 120,
+"rating": 9.0,
+"id": 52
+},
+{
+"list": "manga",
+"kind": "manga",
+"name": "Quiet Library",
+"status": "Reading",
+"total": 180,
+"release": "Still coming out",
+"id": 53
+},
+{
+"list": "manga",
+"kind": "manga",
+"name": "The Harbor Witch",
+"status": "Reading",
+"total": 90,
+"release": "Still coming out",
+"seen": 44,
+"rating": 8.2,
+"id": 54
+},
+{
+"list": "manga",
+"kind": "manga",
+"name": "Paper Moon Club",
+"status": "Done",
+"total": 64,
+"release": "Finished",
+"seen": 64,
+"rating": 8.5,
+"id": 55
+},
+{
+"list": "manga",
+"kind": "manga",
+"name": "Small Town Alchemist",
+"status": "To Read",
+"total": 51,
+"release": "Still coming out",
+"seen": 0,
+"id": 56
+},
+{
+"list": "manga",
+"kind": "manga",
+"name": "Tomorrow’s Goalkeeper",
+"status": "To Read",
+"total": 85,
+"release": "Finished",
+"seen": 0,
+"id": 57
+}
+],
+"naruto": {
+"naruto": {
+"types": "cccccccccccccccccccccccccbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgcccggggggcccccccccccccccccccccccccccccbbbbbbbbbbbbbbbbggggggbbbbbbbbbbgbbbbbbbbbbbbbbbbbgbbbbbbbbbbgggggbbbbbbbbbbbbbbggggc",
+"arcs": [
+{
+"name": "Land of Waves Arc",
+"eps": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19
+]
+},
+{
+"name": "Chunin Exams Arc",
+"eps": [
+20,
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30,
+31,
+32,
+33,
+34,
+35,
+36,
+37,
+38,
+39,
+40,
+41,
+42,
+43,
+44,
+45,
+46,
+47,
+48,
+49,
+50,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58,
+59,
+60,
+61,
+62,
+63,
+64,
+65,
+66,
+67
+]
+},
+{
+"name": "Konoha Crush",
+"eps": [
+68,
+69,
+70,
+71,
+72,
+73,
+74,
+75,
+76,
+77,
+78,
+79,
+80
+]
+},
+{
+"name": "Search For Tsunade",
+"eps": [
+81,
+82,
+83,
+84,
+85,
+86,
+87,
+88,
+89,
+90,
+91,
+92,
+93,
+94,
+95,
+96,
+97,
+98,
+99,
+100
+]
+},
+{
+"name": "Good filler",
+"eps": [
+101
+]
+},
+{
+"name": "Land Of Tea Escort Mission",
+"eps": [
+102,
+103,
+104,
+105,
+106
+]
+},
+{
+"name": "Sasuke Recovery Mission",
+"eps": [
+107,
+108,
+109,
+110,
+111,
+112,
+113,
+114,
+115,
+116,
+117,
+118,
+119,
+120,
+121,
+122,
+123,
+124,
+125,
+126,
+127,
+128,
+129,
+130,
+131,
+132,
+133,
+134,
+135
+]
+},
+{
+"name": "Bad filler",
+"eps": [
+136,
+137,
+138,
+139,
+140,
+141,
+142,
+143,
+144,
+145,
+146,
+147,
+148,
+149,
+150,
+151
+]
+},
+{
+"name": "Kurosuki Family Removal Mission",
+"eps": [
+152,
+153,
+154,
+155,
+156,
+157
+]
+},
+{
+"name": "Bad filler",
+"eps": [
+158,
+159,
+160,
+161,
+162,
+163,
+164,
+165,
+166,
+167
+]
+},
+{
+"name": "Good filler",
+"eps": [
+168
+]
+},
+{
+"name": "Bad filler",
+"eps": [
+169,
+170,
+171,
+172,
+173,
+174,
+175,
+176,
+177,
+178,
+179,
+180,
+181,
+182,
+183,
+184,
+185
+]
+},
+{
+"name": "Good filler",
+"eps": [
+186
+]
+},
+{
+"name": "Bad filler",
+"eps": [
+187,
+188,
+189,
+190,
+191,
+192,
+193,
+194,
+195,
+196
+]
+},
+{
+"name": "Konoha Plans Recapture Mission",
+"eps": [
+197,
+198,
+199,
+200,
+201
+]
+},
+{
+"name": "Bad filler",
+"eps": [
+202,
+203,
+204,
+205,
+206,
+207,
+208,
+209,
+210,
+211,
+212,
+213,
+214,
+215
+]
+},
+{
+"name": "Sunagakure Support Mission",
+"eps": [
+216,
+217,
+218,
+219,
+220
+]
+}
+],
+"seen": "1111111111111111111111111011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000000000000000111111000000000010000000000000000010000000000111110000000000000011111"
+},
+"shippuden": {
+"types": "cccccccccccccccccccccccccccbccccccccccccccccccccccccccccbbbbbbbbbbbbbbbccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccggggggggccccccccccccccccccbbccccbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbccccccccccccccbbbbccccccccccbcccccccbbbccbbbbbbggggggcccccccbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccgggggggggggggggccccccccccccccbbccccccccccbbbcccbbbbbbbbbbbbbbbbbbbbccbbccccbbcccbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccgggggcccccccccccbbbbccccccccccccccccc",
+"arcs": [
+{
+"name": "Kazekage Rescue Mission arc",
+"eps": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20,
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30,
+31,
+32
+]
+},
+{
+"name": "Sasuke and Sai arc",
+"eps": [
+33,
+34,
+35,
+36,
+37,
+38,
+39,
+40,
+41,
+42,
+43,
+44,
+45,
+46,
+47,
+48,
+49,
+50,
+51,
+52,
+53
+]
+},
+{
+"name": "Twelve Guardian Ninja Arc",
+"eps": [
+54,
+55,
+56,
+57,
+58,
+59,
+60,
+61,
+62,
+63,
+64,
+65,
+66,
+67,
+68,
+69,
+70,
+71
+]
+},
+{
+"name": "Hidan and Kakuzu arc",
+"eps": [
+72,
+73,
+74,
+75,
+76,
+77,
+78,
+79,
+80,
+81,
+82,
+83,
+84,
+85,
+86,
+87,
+88,
+89
+]
+},
+{
+"name": "Three-Tails Appearance",
+"eps": [
+90,
+91,
+92,
+93,
+94,
+95,
+96,
+97,
+98,
+99,
+100,
+101,
+102,
+103,
+104,
+105,
+106,
+107,
+108,
+109,
+110,
+111,
+112
+]
+},
+{
+"name": "Itachi Pursuit arc",
+"eps": [
+113,
+114,
+115,
+116,
+117,
+118,
+121,
+122,
+123,
+124,
+125,
+126
+]
+},
+{
+"name": "Chronicals: A Boy's life on the Battlefield",
+"eps": [
+119,
+120
+]
+},
+{
+"name": "Sage Mode Training arc",
+"eps": [
+127,
+128,
+129,
+130,
+131,
+132,
+133
+]
+},
+{
+"name": "Battle between Brothers arc",
+"eps": [
+134,
+135,
+136,
+137,
+138,
+139,
+140,
+141,
+142,
+143
+]
+},
+{
+"name": "Six-Tails Unleashed",
+"eps": [
+144,
+145,
+146,
+147,
+148,
+149,
+150,
+151
+]
+},
+{
+"name": "Invasion of Pain arc",
+"eps": [
+152,
+153,
+154,
+155,
+156,
+157,
+158,
+159,
+160,
+161,
+162,
+163,
+164,
+165,
+166,
+167,
+168,
+169,
+172,
+173,
+174,
+175
+],
+"label": "goal"
+},
+{
+"name": "Big Adventure!",
+"eps": [
+170,
+171
+]
+},
+{
+"name": "Past Arc: Locus of Konoha",
+"eps": [
+176,
+177,
+178,
+179,
+180,
+181,
+182,
+183,
+184,
+185,
+186,
+187,
+188,
+189,
+190,
+191,
+192,
+193,
+194,
+195,
+196
+]
+},
+{
+"name": "Five Kage Summit arc",
+"eps": [
+197,
+198,
+199,
+200,
+201,
+202,
+203,
+204,
+205,
+206,
+207,
+208,
+209,
+210,
+211,
+212,
+213,
+214
+]
+},
+{
+"name": "Fourth Shinobi World War: Countdown",
+"eps": [
+215,
+216,
+217,
+218,
+219,
+220,
+221,
+222
+]
+},
+{
+"name": "Paradise Life on a Boat",
+"eps": [
+223,
+224,
+225,
+226,
+227,
+228,
+229,
+230,
+231,
+232,
+233,
+234,
+235,
+236,
+237,
+238,
+239,
+240,
+241,
+242
+]
+},
+{
+"name": "Fourth Shinobi World War: Confrontation",
+"eps": [
+243,
+244,
+245,
+246,
+247,
+248,
+249,
+250,
+251,
+252,
+253,
+254,
+255,
+256
+]
+},
+{
+"name": "Sasuke/Naruto Flashbacks",
+"eps": [
+257,
+258,
+259,
+260
+]
+},
+{
+"name": "The Fourth Shinobi World War: Confrontation",
+"eps": [
+261,
+262,
+263,
+264,
+265,
+266,
+267,
+268,
+269,
+270
+]
+},
+{
+"name": "Road to Sakura",
+"eps": [
+271
+]
+},
+{
+"name": "The Fourth Shinobi World War: Confrontation",
+"eps": [
+272,
+273,
+274,
+275,
+276,
+277,
+278
+]
+},
+{
+"name": "Bad filler",
+"eps": [
+279,
+280,
+281
+]
+},
+{
+"name": "The Fourth Shinobi World War: Confrontation",
+"eps": [
+282,
+283
+]
+},
+{
+"name": "Bad filler",
+"eps": [
+284,
+285,
+286,
+287,
+288,
+289
+]
+},
+{
+"name": "Power",
+"eps": [
+290,
+291,
+292,
+293,
+294,
+295
+]
+},
+{
+"name": "The Fourth Shinobi World War: Confrontation",
+"eps": [
+296,
+297,
+298,
+299,
+300,
+301,
+302
+]
+},
+{
+"name": "Bad filler",
+"eps": [
+303,
+304,
+305,
+306,
+307,
+308,
+309,
+310
+]
+},
+{
+"name": "Prologue of Road to Ninja",
+"eps": [
+311
+]
+},
+{
+"name": "Bad filler",
+"eps": [
+312,
+313,
+314,
+315,
+316,
+317,
+318,
+319,
+320
+]
+},
+{
+"name": "Story episodes",
+"eps": [
+321
+]
+},
+{
+"name": "Climax",
+"eps": [
+322,
+323,
+324,
+325,
+326,
+327,
+328,
+329,
+330,
+331,
+332,
+333,
+334,
+335,
+336,
+337,
+338,
+339,
+340,
+341,
+342,
+343,
+344,
+345,
+346,
+347,
+348,
+362,
+363,
+364,
+365,
+366,
+367,
+368,
+369,
+370,
+371,
+372,
+373,
+374,
+375
+]
+},
+{
+"name": "Kakashi's Anbu Arc",
+"eps": [
+349,
+350,
+351,
+352,
+353,
+354,
+355,
+356,
+357,
+358,
+359,
+360,
+361
+]
+},
+{
+"name": "The filler that shall not be named",
+"eps": [
+376,
+377
+]
+},
+{
+"name": "Birth of 10 Tails",
+"eps": [
+378,
+379,
+380,
+381,
+382,
+383,
+384,
+385,
+386,
+387,
+388,
+391,
+392,
+393,
+414,
+415,
+416,
+417,
+418,
+419,
+420,
+421,
+424,
+425,
+426,
+427
+]
+},
+{
+"name": "Hanabi",
+"eps": [
+389,
+390
+]
+},
+{
+"name": "In Naruto's Footsteps/2nd Chunin Exams",
+"eps": [
+394,
+395,
+396,
+397,
+398,
+399,
+400,
+401,
+402,
+403,
+404,
+405,
+406,
+407,
+408,
+409,
+410,
+411,
+412,
+413
+]
+},
+{
+"name": "Naruto's return to leaf after training",
+"eps": [
+422,
+423
+]
+},
+{
+"name": "Kaguya Otsutsuki Strikes",
+"eps": [
+428,
+429,
+430,
+431,
+459,
+460,
+461,
+462,
+463,
+464,
+465,
+466,
+467,
+468,
+470,
+471,
+472,
+473,
+474,
+475,
+476,
+477,
+478,
+479
+]
+},
+{
+"name": "Jiraiya Shinobi Handbook",
+"eps": [
+432,
+433,
+434,
+435,
+436,
+437,
+438,
+439,
+440,
+441,
+442,
+443,
+444,
+445,
+446,
+447,
+448,
+449,
+450
+]
+},
+{
+"name": "Itachi Shinden Book",
+"eps": [
+451,
+452,
+453,
+454,
+455,
+456,
+457,
+458
+]
+},
+{
+"name": "A Special Mission",
+"eps": [
+469
+]
+},
+{
+"name": "Childhood",
+"eps": [
+480,
+481,
+482,
+483
+]
+},
+{
+"name": "Sasuke Shinden",
+"eps": [
+484,
+485,
+486,
+487,
+488
+]
+},
+{
+"name": "Shikamaru Hiden",
+"eps": [
+489,
+490,
+491,
+492,
+493
+]
+},
+{
+"name": "Konoha Hiden",
+"eps": [
+494,
+495,
+496,
+497,
+498,
+499,
+500
+]
+}
+],
+"seen": "11111111111111111111111111101111111111111111111111111111000000000000000111111111111111111000000000000000000000001111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+}
+}
+}

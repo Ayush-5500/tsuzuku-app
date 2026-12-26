@@ -1,0 +1,329 @@
+// The screens. "data-a" on anything tappable names a function in A; every change goes through act(), so all of them can be undone.
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const P = { Home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', Watched: 'M4 12.5l5 5L20 6.5', 'To Watch': 'M6 3h12v18l-6-4.5L6 21z', Dramas: 'M3 6h18v12H3zM9 21h6', Manga: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', Settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', save: 'M12 4v11M7 10l5 5 5-5M4 20h16', up: 'M12 20V9M7 14l5-5 5 5M4 4h16', sheet: 'M4 4h16v16H4zM4 10h16M4 15h16M10 4v16', clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3', film: 'M4 5h16v14H4zM8 5v14M16 5v14', pic: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', bell: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z', drop: 'M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z', text: 'M4 6h16M12 6v13', sort: 'M7 4v16M4 17l3 3 3-3M13 6h8M13 12h6M13 18h4', back: 'M15 5l-7 7 7 7', edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', star: 'M12 4l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z', plus: 'M12 5v14M5 12h14', paint: 'M4 4h13v6H4zM17 7h3v5h-9v3M10 15h2v6h-2z', books: 'M4 4h4v16H4zM10 7h4v13h-4zM16 5h4v15h-4z' };
+const svg = k => `<svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="${P[k]}"/></svg>`;
+const SC = { Done: 'done', 'On Going': 'going', 'On Hold': 'hold', Dropped: 'drop', 'About To': 'about', Reading: 'going', 'To Read': 'about', Finished: 'done', 'Airing now': 'going', Coming: 'about', Cancelled: 'drop', 'On a break': 'hold' };
+const pc = s => `--pc:var(--${SC[s] || 'about'})`, pill = (s, f) => `<span class="pill ${f ? 'f' : ''}" style="${pc(s)}">${esc(s)}</span>`;
+const initials = n => esc(n.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase());
+const I = (i, w, h, x = '') => { const st = `${w ? `width:${w}px;height:${h}px;` : ''}${x}`; return i.img ? `<img src="${esc(i.img)}" alt="" style="${st}">` : `<div class=noimg style="${st}">${initials(i.name)}</div>`; };
+const bar = (a, b, id) => `<div class=bar><i data-c="b${id}" style="--v:${b ? Math.min(100, 100 * a / b) : 0}%"></i></div>`;
+const btn = (t, a, v = '', c = '', x = '') => `<button class="btn ${c}" data-a="${a}" data-v="${esc(v)}" style="${x}">${t}</button>`;
+const seg = (id, names, k, x = '') => `<div class="sl seg" data-pick="${id}" data-c="s${id}" style="--n:${names.length};--v:${k};${x}"><span class=drop></span>${names.map((n, j) => `<button class="o ${j === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+const step = (k, v, ph = '0') => `<div class=step data-k="${k}"><u data-st=-1>−</u><input inputmode=decimal aria-label="${k}" value="${v ?? ''}" placeholder="${ph}"><u data-st=1>+</u></div>`;
+const word = i => i.list === 'manga' ? 'chapters' : 'episodes', hrs = h => (h >= 100 ? nf(h) : n1(h)) + ' h';
+const long = n => n.split(/\s/).some(w => w.length > 10) || n.length > 34 ? 'long' : '';
+
+let DB, tab = 'Home', stack = [], S = { watched: 0, status: 'All', want: 0, topics: [], dramas: 0, manga: 0, naruto: 1 }, D = null, undoTo = null, popId = null;
+const item = id => DB.items.find(i => i.id === +id), top_ = () => stack.at(-1);
+
+function store() { if (!Phone.keep('db', JSON.stringify(DB))) toast('The phone could not save this. Free some space.'); }
+function act(msg, fn) { undoTo = JSON.stringify(DB); fn(); store(); render(); if (msg) toast(msg, true); }
+
+// ---- pages
+const V = {
+  Home() {
+    const s = DB.set, h = animeHours() + s.movieHours, sh = animeHours('shonen'), ro = animeHours('romance'), an = of('anime'), go = an.filter(i => i.status === 'On Going' && !i.guide).slice(0, 4);
+    return `<section class=home>${head('Time spent on anime', h)}${s.shelf ? shelf(an, i => i.seen, 14) : ''}
+      ${st3([nf(sum(an, i => i.seen)), 'episodes watched'], [an.filter(i => i.status === 'Done').length, 'anime finished'], [an.length, 'in your list'])}
+      ${s.split ? `<div class=card style="margin-top:9px;padding:11px 14px"><div class=split><i style="flex:${sh};background:#5ccbff"></i><i style="flex:${ro};background:#ff7d86"></i><i style="flex:${s.movieHours};background:#ffcb2e"></i></div><div class="r b s" style="margin-top:8px;font-weight:600;gap:4px"><span><b style="color:#5ccbff">${hrs(sh)}</b> shonen</span><span><b style="color:#ff8f97">${hrs(ro)}</b> romance</span><span><b style="color:#ffcb2e">${n1(s.movieHours)} h</b> movies</span></div></div>` : ''}
+      ${go.length ? '<h2 style="margin:13px 0 8px">Keep watching</h2>' + go.map(keep).join('') : ''}${s.guide && an.some(i => i.guide) ? narCard() : ''}</section>${s.hideDramas ? '' : homeDramas()}`;
+  },
+  Watched() {
+    const kind = ['shonen', 'romance'][S.watched], all = of('anime', kind), n = k => all.filter(i => i.status === k).length, list = sorted(S.status === 'All' ? all : all.filter(i => i.status === S.status));
+    return `<div class="r b"><h1>Watched</h1>${btn('Add anime', 'add', 'anime')}</div>${seg('watched', ['Shonen ' + of('anime', 'shonen').length, 'Romance ' + of('anime', 'romance').length], S.watched)}
+      <div class=fl>${['All', ...STAT].map(k => `<button class="${S.status === k ? 'on' : ''}" data-a=status data-v="${k}" style="${pc(k)}">${k === 'All' ? '' : '<i class=dot></i>'}${k} ${k === 'All' ? all.length : n(k)}</button>`).join('')}</div>
+      <div class=hd><span>Poster</span><span>Anime name</span><span>Status, episodes</span></div><div>${list.map(line).join('') || empty(`No ${S.status} anime here.`)}</div>`;
+  },
+  'To Watch'() {
+    const kind = ['shonen', 'romance'][S.want], T = TOPICS[kind].filter(t => S.topics.includes(t[0])), list = of('want', kind).filter(i => !T.length || T.some(t => t[1](i)));
+    return `<div class="r b"><h1>To Watch</h1><div class=r style="gap:8px">${btn('Filter' + (T.length ? ' ' + T.length : ''), 'filter', '', 'q')}${btn('Add', 'add', 'want')}</div></div>${seg('want', ['Shonen ' + of('want', 'shonen').length, 'Romance ' + of('want', 'romance').length], S.want)}<div style="height:12px"></div><div>${list.map(wantCard).join('') || empty('Nothing matches this filter.')}</div>`;
+  },
+  Dramas() {
+    const all = of('drama', 'kc'[S.dramas]), sec = (t, l) => l.length ? `<h2>${t} <span class=mu>${l.length}</span></h2>${l.map(line).join('')}` : '';
+    return `<div class="r b"><h1>Dramas</h1>${btn('Add drama', 'add', 'drama')}</div>${seg('dramas', ['K-drama ' + of('drama', 'k').length, 'C-drama ' + of('drama', 'c').length], S.dramas)}<div>${sec('Watching', all.filter(i => i.status === 'On Going'))}${sec('Watched', all.filter(i => i.status === 'Done'))}${sec('Paused', all.filter(i => /Hold|Dropped/.test(i.status)))}${sec('To watch', all.filter(i => i.status === 'About To')) || (all.length ? '' : empty('No dramas here yet.'))}</div>`;
+  },
+  Manga() {
+    const all = of('manga'), k = MSTAT[S.manga], list = all.filter(i => i.status === k);
+    return `<div class="r b"><h1>Manga</h1>${btn('Add manga', 'add', 'manga')}</div>${seg('manga', MSTAT.map(m => `${m} ${all.filter(i => i.status === m).length}`), S.manga, pc(k))}<div style="height:14px"></div>${k === 'Done' ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${list.map(i => `<button class=press data-a=show data-v=${i.id}><div style="position:relative">${I(i, 0, 0, 'width:100%;aspect-ratio:2/3;border-radius:20px')}<span style="position:absolute;right:9px;top:9px">${pill('Done', 1)}</span></div><div style="font:800 20px/1.12 G;margin-top:9px">${esc(i.name)}</div><div class=mu style="margin-top:3px"><b style="color:#fff">${i.seen ?? 'Not set'}</b>${i.seen ? ' chapters read' : ''}</div></button>`).join('')}</div>` : `<div>${list.map(k === 'Reading' ? readCard : toRead).join('')}</div>`}${list.length ? '' : empty(`Nothing in ${k}.`)}`;
+  },
+  Settings: () => settings(),
+  item: () => detail(item(top_().id)), edit: () => editPage(), naruto: () => narutoPage()
+};
+const empty = t => `<div class="card empty mu">${t}</div>`;
+const st3 = (...a) => `<div class=st3>${a.map(x => `<div class=card><div class="num ${x[2] || ''}">${x[0]}</div><div class="s mu">${x[1]}</div></div>`).join('')}</div>`;
+const head = (t, h) => { const d = DB.set.unit === 'days'; return `<div class=mu>${t}</div><div class=r style="align-items:baseline;gap:9px"><h1 style="font-size:56px">${d ? n1(h / 24) : nf(h)}</h1><h1 style="font-size:28px">${d ? 'days' : 'hours'}</h1><div class=mu style="margin-left:auto;font-weight:700">${d ? (h >= 100 ? nf(h) : n1(h)) + ' hours' : n1(h / 24) + ' days'}</div></div>`; };
+function shelf(list, size, max) {
+  const l = list.filter(i => size(i) > 0 && i.img).sort((a, b) => size(b) - size(a)).slice(0, max).sort((a, b) => a.id - b.id), h = i => [...i.name].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 27, big = Math.max(...l.map(size)), few = l.length < 8;
+  if (!l.length) return '';
+  const name = n => n.split(/ ?:/)[0].split(' ').reduce((a, w) => (a + ' ' + w).trim().length <= 14 ? (a + ' ' + w).trim() : a, '') || n.slice(0, 13);
+  return `<div class=shelf>${l.map((i, k) => `<button data-a=show data-v=${i.id} aria-label="${esc(i.name)}" style="--k:${k};flex:${few ? size(i) + big / 4 : Math.max(20, Math.sqrt(size(i)) * 2)};height:${few ? 72 + 27 * size(i) / big : 72 + h(i)}%;background-image:url('${esc(i.img)}')"><b style="${few ? 'font-size:13px' : ''}">${esc(name(i.name))}</b></button>`).join('')}</div>`;
+}
+const frac = i => `<b data-n=${i.id} style="color:#fff;display:inline-block">${i.seen ?? 0}</b> of ${i.total || '?'} ${word(i)}`;
+const keep = i => `<div class="card r" style="padding:9px;margin-bottom:8px"><button class="r g press" data-a=show data-v=${i.id}>${I(i, 58, 74)}<div class=g><div class="n ${long(i.name)}" style="font:800 20px/1.1 G">${esc(i.name)}</div><div class=mu style="margin:3px 0 7px">${frac(i)}</div>${bar(i.seen, i.total, i.id)}</div></button>${btn('+ Add', 'plus', i.id + ',' + DB.set.addBy)}</div>`;
+const narCard = () => { const x = nextEp(), g = goal(x), i = DB.items.find(i => i.guide); return `<button class="card nar press" data-a=naruto>${I(i, 58, 58)}<div class=g><div style="font:800 20px G">Naruto episode guide</div><div style="font-weight:600">${x ? `Next: ${x.k === 'naruto' ? 'Naruto' : 'Shippuden'} ${x.e}${g ? ' · Goal ' + g : ''}` : 'All watched'}</div></div></button>`; };
+function homeDramas() {
+  const all = of('drama'), go = all.filter(i => i.status === 'On Going'), nx = all.find(i => i.status === 'About To'), k = dramaHours('k'), c = dramaHours('c'), min = i => i.seen * (i.min || DB.set.dramaMin);
+  const big = (i, h) => `<div class=big style="margin-bottom:10px;background-image:url('${esc(i.img || '')}')" data-a=show data-v=${i.id}><div class=gl>${h}</div></div>`;
+  return `<section id=dramas>${head('Time spent on dramas', k + c)}${DB.set.shelf ? shelf(all, min, 8) : ''}${st3([nf(sum(all, i => i.seen)), 'episodes watched'], [all.filter(i => i.status === 'Done').length, 'dramas finished'], [all.filter(i => i.status === 'About To').length, 'to watch'])}
+    ${DB.set.split ? `<div class=card style="margin-top:9px;padding:11px 14px"><div class=split><i style="flex:${k || .001};background:#5ccbff"></i>${c ? `<i style="flex:${c};background:#ff8f97"></i>` : ''}</div><div class="r b s" style="margin-top:8px;font-weight:600"><span><b style="color:#5ccbff">${n1(k)} h</b> K-drama</span><span><b style="color:#ff8f97">${n1(c)} h</b> C-drama</span></div></div>` : ''}
+    ${go.length ? '<h2>Continue watching</h2>' + go.map(i => big(i, `<div class=r><div class=g><div style="font:800 22px/1.1 G">${esc(i.name)}</div><div style="margin:3px 0 7px">${frac(i)}</div>${bar(i.seen, i.total, i.id)}</div>${btn('+ Add', 'plus', i.id + ',' + DB.set.addBy)}</div>`)).join('') : nx ? '<h2>Next drama</h2>' + big(nx, `<div class="r b"><div class=g><div style="font:800 22px/1.1 G">${esc(nx.name)}</div><div>${nx.total ? nx.total + ' episodes' : nx.kind === 'k' ? 'K-drama' : 'C-drama'}</div></div>${btn('Start', 'start', nx.id)}</div>`) : ''}</section>`;
+}
+const stars = i => i.rating ? `<b class=gold>★ ${i.rating}</b>` : i.list === 'drama' ? '<span class=mu>★ 0</span>' : '<span class=mu>Not rated</span>';
+const line = i => `<div role=button class=w data-a=show data-v=${i.id} style="${pc(i.status)}">${I(i)}<div class="n ${long(i.name)}">${esc(i.name)}${i.note === 'P' ? '<div class="s mu" style="font-family:F;margin-top:4px">Pending</div>' : ''}</div><div class=d>${pill(i.status)}${i.list === 'drama' && i.status === 'About To' ? `<div class="s mu" style="margin-top:6px">${i.total ? i.total + ' episodes' : ''}</div>${btn('Start', 'start', i.id)}` : `<div class=e>${i.seen || 0}<span class=mu style="font-size:15px"> / ${i.total || '?'}</span></div><div class=s>${stars(i)}${i.seasons && DB.set.seasons ? ` <span class=mu>· ${i.seasons} season${i.seasons > 1 ? 's' : ''}</span>` : ''}</div>`}</div></div>`;
+const wantCard = i => `<div role=button class="card press" data-a=show data-v=${i.id} style="padding:10px;margin-bottom:10px;border-radius:24px;content-visibility:auto;contain-intrinsic-size:auto 170px"><div style="display:grid;grid-template-columns:72px 1fr 118px;gap:12px;align-items:center">${I(i, 72, 102)}<div class="n ${long(i.name)}" style="font:800 20px/1.1 G;overflow-wrap:anywhere">${esc(i.name)}</div><div class=ctr style="background:#ffffff14;border:1px solid #ffffff26;border-radius:16px;padding:9px 6px"><div style="font:800 25px/1 G">${i.movie ? 'Movie' : i.total || '?'}</div>${i.movie ? '' : '<div class="s mu">episodes</div>'}${i.genre || i.vibe || i.parts ? `<div style="height:1px;background:#ffffff2b;margin:7px 4px"></div><div style="font:600 12.5px/1.2 F">${esc(i.parts ? i.parts.length + ' parts' : i.genre)}</div><div style="font:700 12.5px/1.2 F;color:#ffa3a8;margin-top:4px">${esc(i.vibe)}</div>` : ''}</div></div>${i.story ? `<div class=s style="margin:10px 3px 2px;color:#e0e8ef">${esc(i.story)}</div>` : ''}</div>`;
+const outNow = i => i.total ? i.total + (i.release === 'Finished' ? ', finished' : ' out so far') : 'Not known';
+const readCard = i => `<div class=card style="padding:12px;margin-bottom:12px;border-radius:26px"><div class=r style="gap:14px;align-items:stretch"><button class=press data-a=show data-v=${i.id}>${I(i, 128, 186, 'border-radius:18px')}</button><div class=g style="display:flex;flex-direction:column">${i.name.length < 14 ? `<div class="r b"><div style="font:800 22px G">${esc(i.name)}</div>${pill('Reading', 1)}</div>` : `<div style="font:800 21px/1.12 G">${esc(i.name)}</div><div style="margin-top:8px">${pill('Reading', 1)}</div>`}<div style="margin-top:auto"><div class="r b s" style="margin-bottom:7px"><span class=mu>Chapters</span><b>${outNow(i)}</b></div>${bar(i.seen || 0, i.total, i.id)}<div class="s mu" style="margin-top:10px">You're on</div><div class=num><span data-n=${i.id} style="display:inline-block">${i.seen ?? 'Not set'}</span></div></div></div></div><div class=r style="margin-top:12px;gap:8px">${btn('+1', 'plus', i.id + ',1', 'q')}${btn('+5', 'plus', i.id + ',5', 'q')}${btn('Set my chapter', 'chapter', i.id, 'g')}</div></div>`;
+const toRead = i => `<div class="card r" style="padding:11px;margin-bottom:11px;border-radius:24px"><button class=press data-a=show data-v=${i.id}>${I(i, 82, 118, 'border-radius:15px')}</button><div class=g><div class="n ${long(i.name)}" style="font:800 20px/1.12 G">${esc(i.name)}</div><div class=mu style="margin:7px 0"><b style="font:800 22px G;color:#fff">${i.seen || 0}</b> of ${i.total || '?'} chapters</div>${bar(i.seen || 0, i.total, i.id)}<div class="r b" style="margin-top:9px"><span class="s mu">${esc(i.release || '')}</span>${btn(i.seen ? 'Continue' : 'Start', 'read', i.id, '', 'padding:9px 15px;font-size:15px')}</div></div></div>`;
+function sorted(l) { const k = DB.set.sort; return k === 'sheet' ? l : [...l].sort((a, b) => k === 'name' ? a.name.localeCompare(b.name) : k === 'rating' ? (b.rating || 0) - (a.rating || 0) : k === 'seen' ? b.seen - a.seen : (b.t || 0) - (a.t || 0)); }
+
+// ---- one title
+const topBar = i => `<div class="r b" style="margin-bottom:64px">${`<button class="btn q round" data-a=back aria-label=Back>${svg('back')}</button>`}${`<button class="btn q round" data-a=edit data-v=${i.id} aria-label=Edit>${svg('edit')}</button>`}</div>`;
+function detail(i) {
+  const want = i.list === 'want', left = i.total ? i.total - (i.seen || 0) : 0, rel = i.rel || [], card = (h, r = '') => `<div class=card style="margin-top:10px"><div class="r b" style="margin-bottom:10px"><div style="font:800 19px G">${h}</div>${r}</div>`;
+  const stats = want ? '' : i.list === 'anime' ? st3([i.rating ? '★ ' + i.rating : '–', 'my rating', 'gold'], [i.movies || 0, 'movies'], [i.rewatches || 0, 'rewatches']) : i.list === 'drama' ? st3([i.rating ? '★ ' + i.rating : '–', 'my rating', 'gold'], [i.min || DB.set.dramaMin, 'min an episode'], [n1(i.seen * (i.min || DB.set.dramaMin) / 60) + ' h', 'watched']) : st3([i.rating ? '★ ' + i.rating : '–', 'my rating', 'gold'], [i.total || '?', 'chapters'], [i.release === 'Finished' ? 'Yes' : 'No', 'finished']);
+  const start = want ? btn(i.movie ? 'I watched it' : 'Start watching', 'begin', i.id, '', 'width:100%;margin-top:14px') : i.list === 'drama' && i.status === 'About To' ? btn('Start watching', 'start', i.id, '', 'width:100%;margin-top:14px') : '';
+  return `${i.img ? `<div class=hero style="background-image:url('${esc(i.img)}')"></div>` : ''}${topBar(i)}<div class=r style="align-items:flex-end;gap:16px">${I(i, 122, 174, 'border:2px solid #ffffffb3;border-radius:20px;box-shadow:0 12px 30px #000a')}<div class=g><h1 style="font-size:${i.name.length > 26 ? 25 : i.name.length > 14 ? 31 : 42}px;margin-bottom:12px;text-shadow:0 2px 14px #000;overflow-wrap:break-word">${esc(i.name)}</h1>${want ? `<span class="pill f" style="${pc('About To')}">To watch</span>` : `<button class=press data-a=setStatus data-v=${i.id}>${pill(i.status, 1)}</button>`}</div></div>${stats}${start}
+    ${want && (i.story || i.genre) ? `<div class=card style="margin-top:10px">${i.movie ? '' : `<div class=num>${i.epsText ? esc(i.epsText) : (i.total || '?') + ' episodes'}</div>`}<div style="margin-top:4px;font-weight:600">${esc(i.genre)}</div><div style="color:#ffa3a8;font-weight:700">${esc(i.vibe)}</div><div style="margin-top:9px;color:#e0e8ef">${esc(i.story)}</div></div>` : ''}
+    ${want || start ? '' : `<div class=card style="margin-top:10px"><div class="r b" style="margin-bottom:9px"><div class=num><span data-n=${i.id} style="display:inline-block">${i.seen ?? 'Not set'}</span> <span class=mu style="font-size:16px">of ${i.total || '?'} ${word(i)}</span></div>${left > 0 ? `<b style="color:var(--sky)">${left} left</b>` : ''}</div>${bar(i.seen || 0, i.total, i.id)}${i.parts ? '' : `<div class=r style="margin-top:13px;gap:8px">${btn('+1', 'plus', i.id + ',1', 'q', 'padding:12px 14px;font-size:18px')}${btn('+5', 'plus', i.id + ',5', 'q', 'padding:12px 14px;font-size:18px')}<div class=g>${step('addN', DB.set.addN)}</div>${btn(`Add <span id=addn>${DB.set.addN}</span>`, 'addN', i.id)}</div>`}${i.guide ? btn('Open the episode guide', 'naruto', '', 'q', 'width:100%;margin-top:10px') : ''}${i.list === 'manga' ? btn('Set my chapter', 'chapter', i.id, 'q', 'width:100%;margin-top:10px') : ''}</div>`}
+    ${i.parts ? card('Parts', `<b class=mu>${i.parts.filter(p => p.done).length} of ${i.parts.length}</b>`) + i.parts.map((p, n) => `<button class=li data-a=part data-v="${i.id},${n}"><div class=g><b>${esc(p.name)}</b><span class="s mu">Part ${esc(p.arc)} · ${p.type === 'Movie' ? 'Movie' : p.total + ' episodes'}</span></div><span class="sw ${p.done ? 'on' : ''}"></span></button>`).join('') + '</div>' : ''}
+    ${i.list === 'anime' && !i.parts ? card('Seasons', `<b class=mu>${i.seasons || 0} in your list</b>`) + `<div class=sn>${Array.from({ length: i.seasons || 0 }, (_, k) => `<span>${k + 1}${i.sNotes?.[k + 1] ? `<small>${esc(i.sNotes[k + 1])}</small>` : ''}</span>`).join('')}<button data-a=season data-v=${i.id} aria-label="Add a season">+</button></div></div>` : ''}
+    ${i.list === 'drama' && i.vibe ? `<div class=card style="margin-top:10px">${esc(i.vibe)}</div>` : ''}
+    ${i.list !== 'manga' && (rel.length || i.release) ? card('Release status', i.release ? `<b class=gold>${esc(i.release)}</b>` : '') + rel.map(m => `<div class="r b" style="padding:7px 0;border-top:1px solid #ffffff14"><div class=g><b style="font:700 15px/1.2 G">${esc(m.n)}</b><div class="mu s">${m.m ? 'Movie · ' : ''}${when(m.a) || 'Date to be announced'}${m.b && when(m.b) !== when(m.a) ? ' to ' + when(m.b) : ''}</div></div>${m.s ? pill(m.s) : ''}</div>`).join('') + '</div>' : ''}
+    ${i.note && i.note !== 'P' ? card('My note') + esc(i.note) + '</div>' : i.note ? '<div class="card mu" style="margin-top:10px">Marked Pending in your sheet</div>' : ''}`;
+}
+
+// ---- edit and add. D is a copy, so Cancel really cancels
+const NUMS = { anime: [['seen', 'Episodes watched'], ['total', 'Total episodes'], ['seasons', 'Seasons'], ['movies', 'Movies'], ['rewatches', 'Rewatches']], want: [['total', 'Total episodes']], drama: [['seen', 'Episodes watched'], ['total', 'Total episodes'], ['min', 'Minutes per episode']], manga: [['seen', 'Chapters read'], ['total', 'Chapters out']] };
+const TEXTS = { anime: [['release', 'Next release', 'For example: Season 4 in 2027'], ['note', 'My note', '']], want: [['genre', 'Genre', 'Action, Comedy'], ['vibe', 'Vibe', 'Wholesome'], ['story', 'Story', '']], drama: [['vibe', 'What it is about', '']], manga: [] };
+const KINDS = { anime: [['shonen', 'Shonen'], ['romance', 'Romance']], want: [['shonen', 'Shonen'], ['romance', 'Romance']], drama: [['k', 'K-drama'], ['c', 'C-drama']] };
+const LIST = { anime: 'anime', want: 'anime to watch', drama: 'drama', manga: 'manga' };
+function editPage() {
+  const i = D, st = i.list === 'manga' ? MSTAT : i.list === 'want' ? null : STAT, K = KINDS[i.list];
+  return `<div class="card r" style="gap:15px;border-radius:26px">${I(i, 92, 130, 'border-radius:16px')}<div class=g><div class=mu>${i.id ? 'Edit' : 'Add'} ${LIST[i.list]}</div>${i.id ? `<h1 style="font-size:${i.name.length > 20 ? 23 : 31}px;margin:2px 0 10px">${esc(i.name)}</h1>` : '<div style="height:8px"></div>'}${btn(i.img ? 'Change poster' : 'Find the poster', 'poster', '', 'q', 'padding:8px 12px;font-size:14px')}</div></div>
+    <div class=card style="margin-top:10px"><div class=lb>Name</div><input class=txt data-f=name value="${esc(i.name)}" placeholder="Type the name" autocomplete=off></div>
+    ${st ? `<div class=card style="margin-top:10px"><div class=lb>Status</div><div class=ch style="justify-content:center">${st.map(k => `<button class="${i.status === k ? 'on' : ''}" data-a=dstat data-v="${k}" style="${pc(k)}"><i class=dot></i>${k}</button>`).join('')}</div></div>
+    <div class=card style="margin-top:10px"><div class="r b"><span class=lb style="margin:0">My rating</span><div class=r style="gap:8px"><button class="btn q round" style="width:38px;height:38px" data-a=nudge data-v=-0.1 aria-label="Rating down">−</button><span id=rv class="num gold" style="font-size:30px;min-width:84px;text-align:center">${i.rating ? '★ ' + i.rating : 'None'}</span><button class="btn q round" style="width:38px;height:38px" data-a=nudge data-v=0.1 aria-label="Rating up">+</button></div></div>
+      <div class=rate id=rate style="--v:${((i.rating || 1) - 1) / 9}"><div class=tr><i></i></div><div class=kn></div>${Array.from({ length: 10 }, (_, k) => `<s style="left:${k / 9 * 100}%">${k + 1}</s>`).join('')}</div>${i.rating ? `<button class="mu s" style="display:block;margin:8px auto 0;padding:6px 14px" data-a=norate>Remove rating</button>` : ''}</div>` : ''}
+    <div class=card style="margin-top:10px;padding:4px 14px">${NUMS[i.list].map(([k, t]) => i.guide && k === 'seen' ? `<div class=row><b>${t}</b><span class=mu>${i.seen}, from the guide</span></div>` : `<div class=row><b>${t}</b>${step(k, i[k], i.list === 'manga' && k === 'seen' ? 'Not set' : k === 'min' ? DB.set.dramaMin : '0')}</div>`).join('')}
+      ${K ? `<div class=row><b>List</b><div style="width:210px">${seg('dkind', K.map(k => k[1]), K.findIndex(k => k[0] === i.kind)).replace('seg"', 'seg" id=dk')}</div></div>` : `<div class=row><b>Is it finished?</b><button class="sw ${i.release === 'Finished' ? 'on' : ''}" data-a=fin aria-label="Finished"></button></div>`}
+      ${i.list === 'want' ? `<div class=row><b>It is a movie</b><button class="sw ${i.movie ? 'on' : ''}" data-a=dmovie aria-label="Movie"></button></div>` : ''}</div>
+    ${TEXTS[i.list].length ? `<div class=card style="margin-top:10px">${TEXTS[i.list].map(([k, t, ph], n) => `<div class=lb style="margin-top:${n ? 13 : 0}px">${t}</div>${k === 'story' ? `<textarea class=txt rows=4 data-f=${k}>${esc(i[k])}</textarea>` : `<input class=txt data-f=${k} value="${esc(i[k])}" placeholder="${ph}">`}`).join('')}</div>` : ''}
+    <div class=r style="margin-top:14px">${btn('Cancel', 'back', '', 'q')}${btn(i.id ? 'Save changes' : 'Add to my list', 'saveEdit', '', 'g')}</div>${i.id && !i.guide ? `<button data-a=del data-v=${i.id} style="display:block;margin:16px auto 0;padding:10px 20px;color:#ff9a9f;font:700 16px G">Delete</button>` : ''}`;
+}
+
+// ---- Naruto guide
+const LB = { c: ['Canon', 'done', 'Part of the main story'], goal: ['Your goal', 'going', 'Watch up to here next'], g: ['Good filler', 'blue', 'Extra, but worth it'], b: ['Skip', 'drop', 'Bad filler'], w: ['Watched', 'done', ''] };
+const lbc = k => `--pc:${k === 'g' ? '86 170 255' : `var(--${LB[k][1]})`}`;
+function narutoPage() {
+  const k = ['naruto', 'shippuden'][S.naruto], x = nextEp();
+  return `<div class=r><button class="btn q round" data-a=back aria-label=Back>${svg('back')}</button><h1 style="font-size:29px">Naruto episode guide</h1></div>${seg('naruto', ['Naruto ' + count('naruto'), 'Shippuden ' + count('shippuden')], S.naruto)}
+    <div class="r b s" style="margin:13px 0 0;font-weight:700;gap:4px">${[['#3f9e3a', 'Watched'], ['#7fe05a', 'Canon', 1], ['#56aaff', 'Good filler', 1], ['#c23440', 'Bad filler']].map(([c, t, o]) => `<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;${o ? 'box-shadow:inset 0 0 0 2px ' : 'background:'}${c}"></i>${t}</span>`).join('')}</div>
+    <div id=eps style="padding-bottom:84px">${G(k).arcs.map((a, n) => { const l = labelOf(k, n), lo = a.eps[0], hi = a.eps.at(-1); return `<div class=arcwrap id=arc${n}><div class=ar><span>${esc(a.name)} <span class="mu s" style="white-space:nowrap">${lo === hi ? lo : lo + '–' + hi}</span></span><button class=arcl data-a=label data-v=${n}><span class="pill" style="${lbc(l)}">${LB[l][0]} <span style="opacity:.7;font-size:10px">▾</span></span></button></div><div class=ep>${a.eps.map(e => `<button data-a=ep data-v=${e} class="${saw(k, e) ? 'w1' : typeOf(k, e, n)} ${x && x.k === k && x.e === e ? 'nx' : ''}">${e}</button>`).join('')}</div></div>`; }).join('')}</div>
+    ${x ? `<div class="card dock"><div><div class="s mu">Next up, ${x.k === 'naruto' ? 'Naruto' : 'Shippuden'}</div><div class=num>Episode ${x.e}</div></div>${btn('Mark watched', 'next')}</div>` : ''}`;
+}
+
+// ---- settings: [key, icon, colour, name, small text, choices]   choices: list of [value, word], 'on' for a switch, or a number box {unit,min,max}
+const B = '#5ccbff', Y = '#ffcb2e', GR = '#7fe05a', R = '#ff8a8f', VI = '#b98aff';
+const SET = [['Backup and export', [['backup', 'up', B, 'Automatic backup', 'In Download, Tsuzuku folder', [['off', 'Off'], ['daily', 'Daily'], ['weekly', 'Weekly']]], ['!xlsx', 'sheet', GR, 'Export to Google Sheets', 'All pages as one Excel file'], ['!import', 'save', VI, 'Import from Excel', 'Bring in your sheet again']]],
+  ['Time counting', [['animeMin', 'clock', B, 'Anime episode', 'Length of one episode', { unit: 'min', min: 1, max: 200 }], ['dramaMin', 'Dramas', R, 'New drama episode', 'Asked again for each one', { unit: 'min', min: 1, max: 300 }], ['movieHours', 'film', Y, 'Movie hours', 'You type this yourself', { unit: 'h', min: 0, max: 99999 }], ['unit', 'clock', GR, 'Show time in', '', [['days', 'Days'], ['hours', 'Hours']]], ['addBy', 'plus', VI, 'The + Add button adds', '', [[1, '1 episode'], [2, '2 episodes'], [3, '3 episodes'], [5, '5 episodes']]]]],
+  ['Look', [['accent', 'paint', R, 'Button colour', '', [['theme', 'From the theme'], ['red', 'Red'], ['blue', 'Blue'], ['orange', 'Orange'], ['purple', 'Purple'], ['green', 'Green']]], ['glass', 'drop', B, 'Glass effect', 'Choose Soft if the app feels slow', [['strong', 'Strong'], ['soft', 'Soft'], ['off', 'Off']]], ['back', 'pic', GR, 'Poster colours behind pages', '', 'on'], ['soft', 'eye', Y, 'Status colours', '', [['soft', 'Soft'], ['bright', 'Bright']]], ['bounce', 'sort', VI, 'Bouncy movement', '', 'on'], ['text', 'text', Y, 'Text size', '', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]]]],
+  ['Home page', [['open', 'Home', B, 'Open the app on', '', [['Home', 'Home'], ['Watched', 'Watched'], ['To Watch', 'To Watch'], ['Manga', 'Manga']]], ['shelf', 'books', R, 'Book shelf', '', 'on'], ['split', 'clock', GR, 'Hours bar', '', 'on'], ['guide', 'star', Y, 'Naruto guide', 'Turn off when you finish', 'on'], ['hideDramas', 'eye', VI, 'Hide dramas', 'Removes them from Home and the menu', 'on']]],
+  ['Lists', [['sort', 'sort', GR, 'Sort anime by', '', [['sheet', 'Sheet order'], ['name', 'Name'], ['rating', 'My rating'], ['seen', 'Most watched'], ['recent', 'Last changed']]], ['seasons', 'books', B, 'Show seasons in the list', '', 'on'], ['autoDone', 'Watched', Y, 'Mark Done at last episode', '', 'on'], ['ask', 'bell', R, 'Ask before deleting', '', 'on']]],
+  ['Posters', [['!posters', 'pic', R, 'Get missing posters', 'Needs internet']]]];
+const THEMES = [['rain', 'Rain & Ink', '#0b121b', '#de3e4a', '#5ccbff'], ['more-rain', 'More rain', '#1d2b3a', '#2f8fcd', '#5ccbff'], ['more-ink', 'More ink', '#000', '#de3e4a', '#fff']];
+const setting = k => SET.flatMap(s => s[1]).find(r => r[0] === k);
+function settings() {
+  const s = DB.set, last = +Phone.get('backed') || 0, days = Math.floor((Date.now() - last) / 864e5);
+  const row = ([k, ic, c, t, d, o]) => { const v = o === 'on' ? `<span class="sw ${s[k] ? 'on' : ''}"></span>` : Array.isArray(o) ? `<b class=mu style="font-size:15px">${(o.find(x => x[0] === s[k]) || o[0])[1]}</b>` : o ? `<b class=mu style="font-size:15px">${s[k]} ${o.unit}</b>` : '<span class=mu style="font:800 22px G">›</span>'; return `<button class=li data-a=${k[0] === '!' ? k.slice(1) : 'set'} data-v="${k}"><div class=ic style="background:${c}">${svg(ic)}</div><div class=g><b>${t}</b>${d ? `<span class="s mu">${d}</span>` : ''}</div>${v}</button>`; };
+  return `<h1>Settings</h1><div class=card style="margin-top:14px;border-radius:26px;padding:18px;background:linear-gradient(130deg,#2f9fe099,#ffffff1f)"><div class=num>Keep your list safe</div><div style="margin:3px 0 13px">${last ? 'Last backup ' + (days ? days + (days > 1 ? ' days ago' : ' day ago') : 'today') : 'Not backed up yet'}</div><div class=r>${btn('Back up now', 'backup', '', 'g')}${btn('Restore', 'restore', '', 'q g')}</div></div>
+    ${SET.map(([h, l]) => `<h2 style="font-size:20px;margin:20px 0 9px">${h}</h2>${h === 'Look' ? `<div class=th style="margin-bottom:10px">${THEMES.map(([k, n, a, b, c]) => `<button class="press ${s.theme === k ? 'on' : ''}" data-a=theme data-v=${k} style="background:${a}"><div style="display:flex;gap:5px"><i style="flex:1;height:26px;border-radius:9px;background:${b}"></i><i style="flex:1;height:26px;border-radius:9px;background:${c}"></i></div><div style="font:700 14px G;margin-top:7px">${n}</div></button>`).join('')}</div>` : ''}<div class="card set">${l.map(row).join('')}</div>`).join('')}<div class="mu s ctr" style="margin-top:22px">Tsuzuku ${VERSION}. Works without internet.<br>Posters come from AniList and TVMaze.</div>`;
+}
+
+// ---- drawing the page
+const NAV = () => ['Home', 'Watched', 'To Watch', 'Dramas', 'Manga', 'Settings'].filter(n => n !== 'Dramas' || !DB.set.hideDramas);
+function look() {
+  const s = DB.set, r = document.documentElement;
+  document.body.className = [s.glass, 't-' + s.theme, 'ac-' + s.accent, s.bounce ? '' : 'flat', s.soft === 'bright' ? 'bright' : '', document.body.classList.contains('up') ? 'up' : '', document.body.classList.contains('keys') ? 'keys' : ''].join(' ');
+  r.style.setProperty('--z', { small: .92, normal: 1, large: 1.12 }[s.text]); r.style.background = getComputedStyle(document.body).getPropertyValue('--bg').replace(/(.+)/, 'rgb($1)');
+}
+function drawNav() { const l = NAV(), k = Math.max(0, l.indexOf(tab)); $('#nav').innerHTML = `<span class=drop></span>${l.map((n, j) => `<button class="o ${j === k ? 'on' : ''}">${svg(n)}${n}</button>`).join('')}`; $('#nav').style.setProperty('--n', l.length); $('#nav').style.setProperty('--v', k); }
+/** fresh = a new page came up: animate it in and start at its own scroll place. */
+function render(fresh, y) {
+  const p = $('#page'), old = {}; document.querySelectorAll('#page [data-c]').forEach(e => old[e.dataset.c] = e.style.getPropertyValue('--v'));
+  const at = fresh ? y || 0 : scrollY, t = top_();
+  if (t?.v === 'item' && !item(t.id)) { stack.pop(); return render(1); }
+  p.className = (t ? 'sub ' : '') + (fresh ? 'in' : ''); p.innerHTML = V[t ? t.v : tab]();
+  scrollTo(0, at);
+  if (!fresh) p.querySelectorAll('[data-c]').forEach(e => { const n = e.style.getPropertyValue('--v'), o = old[e.dataset.c]; if (o !== undefined && o !== n) { e.style.setProperty('--v', o); e.offsetWidth; e.style.setProperty('--v', n); } });
+  if (popId) { p.querySelectorAll(`[data-n="${popId}"]`).forEach(e => e.classList.add('pop')); popId = null; }
+  $('#nav').style.display = $('#fade').style.display = t?.v === 'edit' ? 'none' : ''; back_();
+}
+let bgNow; // a tiny blurred copy of a poster, stretched behind the page: looks like heavy blur and costs nothing while scrolling
+function back_() {
+  const t = top_(), pick = { Home: 'Nine Tides', Watched: S.watched ? 'Umbrella for Two' : 'Storm Courier', 'To Watch': S.want ? 'The Color of Rain' : 'Neon Pilgrims', Dramas: 'The Baker Upstairs', Manga: 'The Harbor Witch', Settings: 'Kitsune Express' }[tab];
+  const src = !DB.set.back ? '' : t?.v === 'naruto' ? DB.items.find(i => i.guide)?.img : t ? (t.v === 'edit' ? D : item(t.id))?.img || '' : DB.items.find(i => i.name === pick)?.img || DB.items.find(i => i.img)?.img;
+  if (src === bgNow) return; bgNow = src; const bg = $('#bg'), layer = u => { const e = document.createElement('i'); e.style.cssText = `opacity:0;${u ? `background-image:url(${u})` : ''}`; bg.append(e); e.offsetWidth; e.style.opacity = ''; [...bg.children].slice(0, -1).forEach(x => { x.style.opacity = 0; setTimeout(() => x.remove(), 650); }); };
+  if (!src) return layer(''); const im = new Image(); im.onload = () => { if (bgNow !== src) return; const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 72; c.height = 156; x.filter = 'blur(11px) saturate(1.5) brightness(.55)'; x.drawImage(im, -24, -24, 120, 204); layer(c.toDataURL()); }; im.src = src;
+}
+let rootY = 0; const backY = () => (top_() || { y: rootY }).y;
+const go = v => { const t = top_(); if (t) t.y = scrollY; else rootY = scrollY; stack.push(v); render(1); };
+function back() {
+  if (document.body.classList.contains('up')) { shut(); return true; }
+  if (stack.length) { if (stack.pop().v === 'edit') D = null; render(1, backY()); return true; }
+  if (tab !== 'Home') { pickTab('Home'); return true; } return false;
+}
+function pickTab(n) { if (tab === n && !stack.length) return scrollTo({ top: 0, behavior: 'smooth' }); tab = n; stack = []; D = null; drawNavTo(n); render(1); }
+const drawNavTo = n => { const k = NAV().indexOf(n); $('#nav').style.setProperty('--v', k); document.querySelectorAll('#nav .o').forEach((o, j) => o.classList.toggle('on', j === k)); };
+
+let toastT; function toast(t, undo) { $('#toast').innerHTML = `<span>${esc(t)}</span>${undo ? '<b data-a=undo>Undo</b>' : ''}`; $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), undo ? 5000 : 3500); }
+function sheet(h) { $('#sheet').innerHTML = h; $('#sheet').scrollTop = 0; $('#toast').classList.remove('on'); document.body.classList.add('up'); }
+function shut() { document.activeElement?.blur?.(); document.body.classList.remove('up'); }
+let yes; function ask(t, d, ok, fn) { yes = fn; sheet(`<h1 style="font-size:26px">${esc(t)}</h1><div class=mu style="margin:8px 0 18px;font-size:16px">${esc(d)}</div><div class=r>${btn('Cancel', 'shut', '', 'q g')}${btn(ok, 'yes', '', 'g')}</div>`); }
+
+// ---- what taps do
+const val = k => numIn(document.querySelector(`#sheet .step[data-k=${k}] input`)?.value);
+const A = {
+  back, shut, yes() { shut(); yes(); }, undo() { if (undoTo) { DB = JSON.parse(undoTo); undoTo = null; store(); render(); $('#toast').classList.remove('on'); } },
+  show: v => go({ v: 'item', id: +v }), naruto() { S.naruto = +(nextEp()?.k !== 'naruto'); go({ v: 'naruto' }); const n = nextEp(); if (n) requestAnimationFrame(() => { $('#arc' + arcOf(n.k, n.e))?.scrollIntoView({ block: 'center' }); }); },
+  status(v) { S.status = v; render(); },
+  plus(v) { const [id, n] = v.split(',').map(Number), i = item(id); if (i.list === 'manga' && i.seen == null) return A.chapter(id); if (i.total && i.seen >= i.total) return toast(`All ${i.total} ${word(i)} are done.`); popId = id; const was = i.status; act('', () => addTo(i, n)); toast(`${i.name}: ${item(id).seen}${item(id).status !== was ? ', now ' + item(id).status : ''}`, true); },
+  addN: v => A.plus(v + ',' + DB.set.addN),
+  season(v) { act('Season added', () => { const i = item(v); i.seasons = (i.seasons || 0) + 1; i.t = Date.now(); }); },
+  setStatus(v) { const i = item(v), l = i.list === 'manga' ? MSTAT : STAT; sheet(`<h1 style="font-size:26px">Status</h1>${l.map(k => `<button class="lab ${i.status === k ? 'on' : ''}" data-a=doStatus data-v="${i.id},${k}" style="${pc(k)}"><i></i><b class=g>${k}</b></button>`).join('')}`); },
+  doStatus(v) { const [id, s] = v.split(','); shut(); act('Status is ' + s, () => { item(id).status = s; item(id).t = Date.now(); }); },
+  part(v) { const [id, n] = v.split(',').map(Number); act('', () => { const i = item(id), p = i.parts[n]; p.done = !p.done; i.seen = sum(i.parts, p => p.done && p.total); i.t = Date.now(); if (i.list === 'anime' && i.parts.every(p => p.done)) i.status = 'Done'; }); },
+  begin(v) { const i = item(v), film = i.movie; act('', () => { Object.assign(i, { list: 'anime', status: film ? 'Done' : 'On Going', seen: i.seen || 0, movies: film ? 1 : undefined, t: Date.now() }); if (film) delete i.total; }); stack.pop(); tab = 'Watched'; S.watched = +(i.kind === 'romance'); S.status = 'All'; drawNavTo(tab); go({ v: 'item', id: i.id }); toast(film ? 'Moved to Watched. Add its time in Settings, Movie hours.' : 'Moved to Watched', true); },
+  start(v) { const i = item(v); sheet(`<div class=r style="gap:15px;align-items:flex-end">${I(i, 88, 126, 'border-radius:18px;border:1px solid #ffffff59')}<div class=g><div class=mu>Before you start</div><h1 style="font-size:${i.name.length > 18 ? 24 : 30}px;margin-top:3px">${esc(i.name)}</h1></div></div>
+    <div class=card style="margin-top:14px;padding:4px 14px"><div class=row><b>Minutes per episode</b>${step('smin', i.min || DB.set.dramaMin)}</div><div class=row><b>Total episodes</b>${step('stot', i.total, '0')}</div></div><div class="card ctr" style="margin-top:9px;padding:12px"><span class=num id=fin></span> <span class=mu>to finish it</span></div><div class=r style="margin-top:12px">${btn('Cancel', 'shut', '', 'q')}${btn('Start watching', 'doStart', i.id, 'g')}</div>`); fin(); },
+  doStart(v) { const m = val('smin'), t = val('stot'); if (!m) return toast('Type the minutes in one episode.'); shut(); act('Started. Enjoy it!', () => Object.assign(item(v), { min: m, total: t || undefined, status: 'On Going', t: Date.now() })); },
+  read(v) { act('Moved to Reading', () => Object.assign(item(v), { status: 'Reading', seen: item(v).seen || 0, t: Date.now() })); S.manga = 0; render(); },
+  chapter(v) { const i = item(v); sheet(`<h1 style="font-size:26px">Which chapter are you on?</h1><div class=mu style="margin:6px 0 14px">${esc(i.name)}, ${outNow(i)}</div>${step('chap', i.seen, 'Type it')}<div class=r style="margin-top:14px">${btn('Cancel', 'shut', '', 'q')}${btn('Save', 'doChapter', i.id, 'g')}</div>`); },
+  doChapter(v) { const n = val('chap'), i = item(v); if (n === undefined) return toast('Type the chapter number first.'); if (i.total && n > i.total) return toast(`Only ${i.total} chapters are out. Change that in Edit first.`); shut(); popId = +v; act('Saved', () => { i.seen = 0; addTo(i, Math.round(n)); }); },
+  filter() { const k = ['shonen', 'romance'][S.want], l = of('want', k), n = l.filter(i => !S.topics.length || TOPICS[k].some(t => S.topics.includes(t[0]) && t[1](i))).length; sheet(`<div class="r b"><h1 style="font-size:28px">Filter</h1><b class=mu data-a=topic style="padding:8px">Clear</b></div><div class=lb style="margin-top:12px">What are you in the mood for?</div><div class=ch>${TOPICS[k].map(([t, f]) => `<button class="${S.topics.includes(t) ? 'on' : ''}" data-a=topic data-v="${t}">${t} <b style="opacity:.6">${l.filter(f).length}</b></button>`).join('')}</div>${btn(`Show ${n} anime`, 'shut', '', '', 'width:100%;margin-top:20px')}`); },
+  topic(v) { S.topics = !v ? [] : S.topics.includes(v) ? S.topics.filter(t => t !== v) : [...S.topics, v]; render(); const y = $('#sheet').scrollTop; A.filter(); $('#sheet').scrollTop = y; },
+  // edit
+  edit(v) { D = JSON.parse(JSON.stringify(item(v))); go({ v: 'edit' }); },
+  add(l) { D = { list: l, kind: l === 'manga' ? 'manga' : l === 'drama' ? 'kc'[S.dramas] : ['shonen', 'romance'][l === 'want' ? S.want : S.watched], name: '', seen: 0, ...(l === 'want' ? {} : { status: l === 'manga' ? 'To Read' : 'About To' }) }; go({ v: 'edit' }); },
+  dstat(v) { D.status = v; render(); }, fin() { D.release = D.release === 'Finished' ? 'Still coming out' : 'Finished'; render(); }, dmovie() { D.movie = !D.movie; render(); },
+  nudge(v) { D.rating = snap((D.rating || (v > 0 ? .9 : 1.1)) + +v); render(); }, norate() { delete D.rating; render(); },
+  saveEdit() {
+    D.name = D.name.replace(/\s+/g, ' ').trim(); if (!D.name) return toast('Type the name first.');
+    if (D.total && D.seen > D.total) return toast(`Watched (${D.seen}) is more than the total (${D.total}).`);
+    if (DB.items.some(i => i.id !== D.id && i.list === D.list && norm(i.name) && norm(i.name) === norm(D.name))) return toast('This name is already in the list.');
+    const d = D, isNew = !d.id; for (const k in d) if (d[k] === '' || d[k] === null) delete d[k]; d.t = Date.now(); if (isNew) d.id = DB.next; D = null; stack.pop();
+    if (d.pending) { delete d.pending; } if (d.epsText && d.total !== item(d.id)?.total) delete d.epsText;
+    const y = backY(); act(isNew ? 'Added' : 'Saved', () => { if (isNew) { DB.next++; DB.items.push(d); } else DB.items[DB.items.findIndex(i => i.id === d.id)] = d; });
+    if (isNew) { if (d.list === 'anime') { S.watched = +(d.kind === 'romance'); S.status = 'All'; } if (d.list === 'want') { S.want = +(d.kind === 'romance'); S.topics = []; } if (d.list === 'drama') S.dramas = +(d.kind === 'c'); if (d.list === 'manga') S.manga = MSTAT.indexOf(d.status); go({ v: 'item', id: d.id }); } else render(1, y);
+  },
+  del(v) { const i = item(v), f = () => { stack = []; D = null; act(i.name + ' deleted', () => DB.items = DB.items.filter(x => x !== i)); }; DB.set.ask ? ask('Delete this?', `${i.name} and its numbers will be removed from your list.`, 'Delete', f) : f(); },
+  // Naruto
+  ep(v) { const k = ['naruto', 'shippuden'][S.naruto], on = !saw(k, v); act('', () => mark(k, [+v], on)); }, next() { const x = nextEp(); S.naruto = +(x.k === 'shippuden'); act(`Episode ${x.e} watched`, () => mark(x.k, [x.e], true)); },
+  label(n) { const k = ['naruto', 'shippuden'][S.naruto], a = G(k).arcs[n], l = labelOf(k, n), all = a.eps.every(e => saw(k, e)), c = a.eps.length; sheet(`<h1 style="font-size:25px">${esc(a.name)}</h1><div class=mu style="margin:4px 0 12px">Episodes ${a.eps[0]} to ${a.eps.at(-1)}</div>${Object.keys(LB).map(x => `<button class="lab ${x === l ? 'on' : ''}" data-a=doLabel data-v="${n},${x}" style="${lbc(x)}"><i></i><div class=g><b>${LB[x][0]}</b><span class="s mu">${x === 'w' ? (all ? 'Tap to unmark ' : 'Marks ') + (c > 1 ? `all ${c} episodes` : 'this episode') : LB[x][2]}</span></div>${x === l ? svg('Watched') : ''}</button>`).join('')}`); },
+  doLabel(v) { const [n, x] = v.split(','), k = ['naruto', 'shippuden'][S.naruto], a = G(k).arcs[n]; shut(); act(x === 'w' ? '' : 'Label is ' + LB[x][0], () => { if (x === 'w') mark(k, a.eps, !a.eps.every(e => saw(k, e))); else { if (x === 'goal') for (const q in DB.guide) for (const m in DB.guide[q].labels) if (DB.guide[q].labels[m] === 'goal') delete DB.guide[q].labels[m]; DB.guide[k].labels[n] = x; } }); },
+  // settings
+  theme(v) { DB.set.theme = v; store(); look(); render(); },
+  set(k) { const r = setting(k), o = r[5]; if (o === 'on') { DB.set[k] = !DB.set[k]; store(); look(); if (k === 'hideDramas') drawNav(); return render(); }
+    sheet(`<h1 style="font-size:26px">${r[3]}</h1>${r[4] ? `<div class=mu style="margin-top:4px">${r[4]}</div>` : ''}<div style="height:8px"></div>${Array.isArray(o) ? o.map(([v, t], n) => `<button class="lab ${DB.set[k] === v ? 'on' : ''}" data-a=choose data-v="${k},${n}" style="--pc:92 203 255"><i></i><b class=g>${t}</b></button>`).join('') : `${step('num', DB.set[k])}<div class=r style="margin-top:14px">${btn('Cancel', 'shut', '', 'q')}${btn('Save', 'num', k, 'g')}</div>`}`); },
+  choose(v) { const [k, n] = v.split(','); DB.set[k] = setting(k)[5][n][0]; shut(); store(); look(); render(); if (k === 'backup') autoBackup(); },
+  num(k) { const o = setting(k)[5], n = val('num'); if (n === undefined || n < o.min || n > o.max) return toast(`Type a number from ${o.min} to ${o.max}.`); shut(); act('Saved', () => DB.set[k] = n); },
+  backup() { Phone.save(`tsuzuku-backup-${new Date().toLocaleDateString('en-CA')}.json`, 'application/json', packed(), false); expecting = 'backup'; },
+  restore() { expecting = 'restore'; Phone.open(); }, import() { expecting = 'import'; Phone.open(); },
+  xlsx() { try { const b = xlsx(exportTabs()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); expecting = 'xlsx'; Phone.save('Tsuzuku.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', btoa(s), true); } catch (e) { toast('The Excel file could not be made.'); } },
+  posters: () => missing(), poster: () => findPoster(), search: () => findPoster(true), take: n => takePoster(found[n]), gallery() { Phone.picture(newPic()); }
+};
+const fin = () => { const h = (val('smin') || 0) * (val('stot') || 0) / 60; $('#fin').textContent = h ? n1(h) + ' hours' : '? hours'; $('#fin').style.color = 'var(--sky)'; };
+
+// ---- backup files
+let expecting = '';
+function packed() { const posters = {}; DB.items.forEach(i => { if (i.img?.startsWith('c/')) posters[i.img.slice(2)] = Phone.posterData(i.img.slice(2)); }); return JSON.stringify({ ...DB, posters }); }
+function saved() { if (expecting === 'backup') { Phone.keep('backed', String(Date.now())); render(); } toast(expecting === 'xlsx' ? 'Excel file saved. Open it with Google Sheets.' : 'Backup saved.'); }
+function autoBackup() { const gap = { off: 0, daily: 864e5, weekly: 6048e5 }[DB.set.backup]; if (gap && Date.now() - (+Phone.get('auto') || 0) >= gap) Phone.auto(packed()); }
+function autoSaved() { const n = String(Date.now()); Phone.keep('auto', n); Phone.keep('backed', n); if (tab === 'Settings' && !stack.length) render(); }
+async function opened(b64) {
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  if (expecting === 'restore') {
+    const d = readBackup(new TextDecoder().decode(bytes)); if (!d) return toast('This is not a Tsuzuku backup. Nothing was changed.');
+    return ask('Restore this backup?', `It has ${d.items.length} titles. It replaces everything in the app now.`, 'Restore', () => { for (const [n, p] of Object.entries(d.posters || {})) if (p) Phone.setPoster(n, p); delete d.posters; act('Backup restored', () => DB = d); look(); drawNav(); });
+  }
+  let p; try { p = planImport(await readXlsx(bytes)); } catch { return toast('This Excel file could not be read. Nothing was changed.'); }
+  if (!p.add.length && !p.edit.length) return toast(p.stray.length && p.stray.length > 6 ? 'No list was found in this file.' : 'Nothing new was found in this file.');
+  const show = l => l.slice(0, 12).map(x => `<div class=row><b style="font-size:15px">${esc(x[0])}</b><span class="s mu" style="text-align:right">${esc(x[1])}</span></div>`).join('') + (l.length > 12 ? `<div class="mu s" style="padding:8px 0">and ${l.length - 12} more</div>` : ''), W = { seen: 'watched', total: 'total', rating: 'rating', status: 'status' };
+  yes = () => act(`${p.edit.length} changed, ${p.add.length} added`, () => applyImport(p));
+  sheet(`<h1 style="font-size:26px">Bring these in?</h1><div class=mu style="margin:6px 0 10px">Nothing in the app gets deleted.</div>${p.edit.length ? `<div class=lb>${p.edit.length} will change</div><div class="card set">${show(p.edit.map(e => [e.name, Object.keys(e.to).slice(0, 2).map(k => `${W[k] || k} ${String(e.from[k] ?? 'empty').slice(0, 14)} → ${String(e.to[k]).slice(0, 14)}`).join(', ')]))}</div>` : ''}${p.add.length ? `<div class=lb style="margin-top:12px">${p.add.length} new</div><div class="card set">${show(p.add.map(a => [a.name, a.status || 'To watch']))}</div>` : ''}<div class=r style="margin-top:14px">${btn('Cancel', 'shut', '', 'q')}${btn('Bring in', 'yes', '', 'g')}</div>`);
+}
+
+// ---- online: only the title is sent
+let netN = 0; const nets = {}, net = (fn, ...a) => new Promise(ok => { const id = 'n' + ++netN; nets[id] = ok; Phone[fn](id, ...a); });
+function netDone(id, t) { nets[id]?.(t); delete nets[id]; }
+const newPic = () => `p${Date.now()}-${++netN}.jpg`;
+const GQL = 'id type format status episodes chapters title{romaji english} startDate{year month} endDate{year month} coverImage{extraLarge large} relations{edges{relationType node{id type format}}}';
+const gql = async (q, v) => { const t = await net('net', 'https://graphql.anilist.co', JSON.stringify({ query: q, variables: v })); if (!t) return null; try { return JSON.parse(t).data?.Page?.media; } catch { return null; } };
+/** null = no internet. Otherwise a list of {name, year, img, thumb, more()}; more() reads the counts and dates of the chosen one. */
+async function lookUp(name, list) {
+  if (list === 'drama') {
+    const t = await net('net', 'https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(name), null); if (!t) return null;
+    return JSON.parse(t).map(x => x.show).filter(s => s.image).slice(0, 6).map(s => ({ name: s.name, year: (s.premiered || '').slice(0, 4), img: s.image.original, thumb: s.image.medium, more: async () => { const e = JSON.parse(await net('net', `https://api.tvmaze.com/shows/${s.id}/episodes`, null) || '[]'), m = e.map(x => x.runtime).filter(Boolean).sort((a, b) => a - b); return { total: e.length || undefined, min: m[m.length >> 1] || s.averageRuntime || undefined, rel: [{ n: s.name, s: s.status === 'Ended' ? 'Finished' : s.status === 'Running' ? 'Airing now' : 'Coming', a: (s.premiered || '').slice(0, 7), b: (s.ended || '').slice(0, 7) }] }; } }));
+  }
+  const manga = list === 'manga', m = await gql(`query($s:String){Page(perPage:6){media(search:$s,type:${manga ? 'MANGA' : 'ANIME'},sort:SEARCH_MATCH){${GQL}}}}`, { s: name }); if (!m) return null;
+  return m.map(x => ({ name: x.title.english || x.title.romaji, year: x.startDate.year || '', img: x.coverImage.extraLarge, thumb: x.coverImage.large, more: async () => {
+    if (manga) return { total: x.chapters || undefined, release: x.status === 'FINISHED' ? 'Finished' : 'Still coming out' };
+    const all = new Map([[x.id, x]]); for (let k = 0; k < 6; k++) { const want = [...new Set([...all.values()].filter(n => n === x || n.format !== 'MOVIE').flatMap(n => relNext(n, n === x)))].filter(i => !all.has(i)); if (!want.length) break; const got = await gql(`query($i:[Int]){Page(perPage:50){media(id_in:$i){${GQL}}}}`, { i: want }); if (!got?.length) break; got.forEach(g => all.set(g.id, g)); }
+    return { total: x.episodes || undefined, movie: x.format === 'MOVIE' || undefined, rel: relList([...all.values()]) };
+  } }));
+}
+let found = [];
+async function findPoster(typed) {
+  const q = typed ? $('#pq').value.trim() : D.name.trim(); if (!q) return toast('Type the name first.');
+  const page = b => sheet(`<h1 style="font-size:26px">Choose the right one</h1><div class=r style="margin:12px 0"><input class="txt g" id=pq value="${esc(q)}" aria-label="Name to search">${btn('Search', 'search')}</div>${b}${btn('Use a picture from my phone', 'gallery', '', 'q', 'width:100%;margin-top:12px')}`);
+  page('<div class="mu ctr" style="padding:30px">Looking…</div>'); const me = D, r = await lookUp(q, D.list).catch(() => null); if (D !== me || !document.body.classList.contains('up')) return; found = r || [];
+  page(!r ? empty('No internet right now. You can still use a picture from your phone.') : !r.length ? empty('Nothing found. Try the Japanese name.') : `<div class=po>${r.map((x, n) => `<button class=press data-a=take data-v=${n}><img src="${esc(x.thumb)}" alt=""><div class=s style="font-weight:700;margin-top:5px;line-height:1.2">${esc(x.name)}</div><div class="s mu">${x.year}</div></button>`).join('')}</div>`);
+}
+async function takePoster(x) {
+  const me = D; shut(); toast('Getting it…'); const [pic, more] = await Promise.all([net('posterFrom', newPic(), x.img), x.more().catch(() => ({}))]); if (D !== me) return;
+  if (!pic) return toast('The picture could not be downloaded.'); D.img = 'c/' + pic; if (!D.name) D.name = x.name; for (const k in more) if (more[k] !== undefined && (k === 'rel' || !D[k])) D[k] = more[k]; render(); toast('Poster and details filled in. Tap Save.');
+}
+function pictured(n) { shut(); if (!D) return; D.img = 'c/' + n; render(); }
+let busy; async function missing() {
+  const l = DB.items.filter(i => !i.img); if (busy) return; if (!l.length) return toast('Every title has a poster.'); busy = 1; let ok = 0;
+  try { for (const [n, i] of l.entries()) { toast(`Looking for ${n + 1} of ${l.length}…`); const r = await lookUp(i.name, i.list).catch(() => []); if (!r) { toast('No internet right now.'); return; } if (!r[0]) continue; const pic = await net('posterFrom', newPic(), r[0].img), more = await r[0].more().catch(() => ({})), now = item(i.id); if (pic && now) { now.img = 'c/' + pic; if (more.rel && !now.rel) now.rel = more.rel; if (!now.total && more.total) now.total = more.total; ok++; store(); } } render(); toast(`${ok} of ${l.length} posters found. Check them, a name can match the wrong show.`); } finally { busy = 0; }
+}
+
+// ---- touch
+document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (t) A[t.dataset.a](t.dataset.v || '', t); else if (e.target.id === 'shade') shut(); });
+const PICK = { watched: k => S.watched = k, want: k => { S.want = k; S.topics = []; }, dramas: k => S.dramas = k, manga: k => S.manga = k, naruto: k => S.naruto = k, dkind: k => D.kind = KINDS[D.list][k][0] };
+/** Where a thing really is on the screen. Web engines before 128 measure inside a zoomed page without the zoom (text size). */
+const box = el => { const r = el.getBoundingClientRect(), p = $('#page'), f = p.contains(el) ? innerWidth / p.getBoundingClientRect().width : 1; return { left: r.left * f, width: r.width * f }; };
+let sl; // the glass drop under the finger: { el, n, k, x0, moved }
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.sl'); if (el) { const r = box(el); sl = { el, r, n: +getComputedStyle(el).getPropertyValue('--n'), x0: e.clientX, id: e.pointerId, moved: el.id === 'nav' }; if (el.id === 'nav') { el.setPointerCapture(e.pointerId); el.classList.add('drag'); slide(e.clientX); } return; }
+  const st = e.target.closest('[data-st]'); if (st) { clearTimeout(hold); tapSt = st; let gap = 420; const again = () => { tapSt = null; bump(st); hold = setTimeout(again, gap = Math.max(45, gap * .8)); }; hold = setTimeout(again, 480); return; }
+  const rt = e.target.closest('#rate'); if (rt) { rt.setPointerCapture(e.pointerId); rt.classList.add('drag'); rate = { el: rt, r: box(rt), log: [], was: D.rating }; rateTo(e); }
+});
+function slide(x) { const p = 6, w = (sl.r.width - 2 * p) / sl.n, at = Math.min(sl.n - 1, Math.max(0, (x - sl.r.left - p) / w - .5)); sl.k = Math.round(at); sl.el.style.setProperty('--v', at); sl.el.querySelectorAll('.o').forEach((o, j) => o.classList.toggle('on', j === sl.k)); }
+document.addEventListener('pointermove', e => {
+  if (sl && e.pointerId === sl.id) { if (!sl.moved && Math.abs(e.clientX - sl.x0) > 8) { sl.moved = true; sl.el.setPointerCapture(e.pointerId); sl.el.classList.add('drag'); } if (sl.moved) slide(e.clientX); }
+  if (rate) rateTo(e);
+});
+function letGo(e, ok) {
+  clearTimeout(hold); if (tapSt && ok) bump(tapSt); tapSt = null; // a scroll that starts on a number changes nothing
+  if (sl && e.pointerId === sl.id) { const s = sl; sl = null; s.el.classList.remove('drag'); if (ok && !s.moved) { sl = s; slide(e.clientX); sl = null; } const nav = s.el.id === 'nav'; if (!ok || s.k === undefined) return nav ? drawNavTo(tab) : render(); s.el.style.setProperty('--v', s.k); if (nav) pickTab(NAV()[s.k]); else { PICK[s.el.dataset.pick](s.k); const id = s.el.id; render(); if (id !== 'dk') scrollTo(0, 0); } }
+  if (rate) { const g = rate, now = performance.now(), before = g.log.filter(x => now - x[0] > 110).at(-1); g.el.classList.remove('drag'); rate = null; if (!ok) { if (g.was) D.rating = g.was; else delete D.rating; } else if (before && Math.abs(before[1] - D.rating) <= .31) D.rating = before[1]; render(); } // a lifting finger rolls a little: keep the number it was resting on
+}
+document.addEventListener('pointerup', e => letGo(e, true)); document.addEventListener('pointercancel', e => letGo(e, false));
+let hold, rate, tapSt; const drawRate = () => { rate.el.style.setProperty('--v', (D.rating - 1) / 9); $('#rv').textContent = '★ ' + D.rating; };
+function rateTo(e) { D.rating = snap(1 + 9 * (e.clientX - rate.r.left) / rate.r.width); rate.log.push([performance.now(), D.rating]); drawRate(); }
+/** A number box changed: by its buttons or by typing. */
+function numbers(box) { const k = box.dataset.k, raw = box.querySelector('input').value, v = numIn(raw);
+  if (k === 'addN') { DB.set.addN = Math.max(1, Math.round(v || 1)); $('#addn').textContent = DB.set.addN; clearTimeout(numbers.t); numbers.t = setTimeout(store, 400); } else if (k === 'smin' || k === 'stot') fin(); else if (D && box.closest('#page')) { if (v === undefined) delete D[k]; else D[k] = Math.round(v); } }
+function bump(u) { const box = u.closest('.step'), i = box.querySelector('input'), k = box.dataset.k, big = k === 'num' && setting('movieHours') && i.value.includes('.'); i.value = Math.max(k === 'addN' ? 1 : 0, big ? Math.round((+i.value + +u.dataset.st) * 10) / 10 : Math.floor((numIn(i.value) ?? (+i.placeholder || 0)) + +u.dataset.st)); numbers(box); }
+document.addEventListener('input', e => { const b = e.target.closest('.step'); if (b) numbers(b); else if (e.target.dataset.f && D) D[e.target.dataset.f] = e.target.value; });
+document.addEventListener('focusin', e => { if (e.target.closest('.step')) e.target.select(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { if (e.target.id === 'pq') A.search(); e.target.blur(); } });
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
+
+// ---- called by the phone
+function bars(t, b, keys) { const s = document.documentElement.style; s.setProperty('--top', t + 'px'); s.setProperty('--bot', (keys ? 0 : b) + 'px'); document.body.classList.toggle('keys', keys); if (keys) setTimeout(() => document.activeElement?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 60); }
+/** Left the app: come back to the top of Home, so dramas are never the first thing on the screen. */
+function toTop() { if (tab === 'Home' && !stack.length) scrollTo(0, 0); else if (tab === 'Home') rootY = 0; }
+if (typeof Phone === 'undefined') globalThis.Phone = { get: k => localStorage[k] ?? null, keep: (k, v) => { localStorage[k] = v; return true; }, auto() { }, save() { }, open() { }, posterData: () => null };
+{ const t = Phone.get('db'), d = t && readBackup(t); if (t && !d) Phone.keep('db-broken', t); DB = d || fresh(); if (!d) store(); tab = NAV().includes(DB.set.open) ? DB.set.open : 'Home'; look(); drawNav(); render(1); autoBackup(); }
