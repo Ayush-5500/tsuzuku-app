@@ -1,12 +1,104 @@
+<div align="center">
+
+<img src="docs/banner.png" alt="Tsuzuku: track anime, dramas and manga, offline" width="100%">
+
 # Tsuzuku
 
-An offline Android app for tracking anime, dramas and manga. "Tsuzuku" (続く) means "to be continued".
+*An offline Android app for tracking the anime, dramas and manga you watch and read.*
+*"Tsuzuku" (続く) means "to be continued".*
 
-- Home, Watched, To Watch, Dramas, Manga and Settings
-- Add, edit and delete everything, with Undo
-- Naruto and Shippuden episode guide with canon and filler labels
-- Backup, restore, Excel export and import
+[![tests](https://github.com/Ayush-5500/tsuzuku-app/actions/workflows/test.yml/badge.svg)](https://github.com/Ayush-5500/tsuzuku-app/actions/workflows/test.yml)
+[![release](https://img.shields.io/github/v/release/Ayush-5500/tsuzuku-app)](https://github.com/Ayush-5500/tsuzuku-app/releases/latest)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 
-It starts with a sample list. Every show in it is invented, except Naruto.
+### [⬇ Download the APK](https://github.com/Ayush-5500/tsuzuku-app/releases/latest/download/Tsuzuku_v2.0.apk)
 
-Build it: `node build.js 1.0`, `node tests/logic.js`, then `android/build.ps1`.
+No ads · No account · Works without internet · Under 1 MB
+
+<img src="docs/preview.webp" width="270" alt="The opening animation: rain, a brush painting an ink circle, then the Home page">
+
+</div>
+
+## Screenshots
+
+| Home | Watched | One title | Edit |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-home.webp" width="200" alt="Home with total time, a bookshelf and Keep watching"> | <img src="docs/screenshots/03-watched.webp" width="200" alt="Watched list with status filters"> | <img src="docs/screenshots/04-item.webp" width="200" alt="Progress, seasons and rating of one anime"> | <img src="docs/screenshots/05-edit.webp" width="200" alt="Edit page with the rating slider"> |
+| **To Watch** | **Mood filter** | **A series in parts** | **Naruto guide** |
+| <img src="docs/screenshots/06-want.webp" width="200" alt="To Watch cards with genre and story"> | <img src="docs/screenshots/06b-filter.webp" width="200" alt="Filter with ten moods"> | <img src="docs/screenshots/06d-parts.webp" width="200" alt="A series split into parts to tick off"> | <img src="docs/screenshots/09-naruto.webp" width="200" alt="Episode guide with canon and filler colours"> |
+| **Dramas** | **Start a drama** | **Manga** | **Settings** |
+| <img src="docs/screenshots/07-dramas.webp" width="200" alt="Drama lists"> | <img src="docs/screenshots/07b-start.webp" width="200" alt="Minutes per episode and hours to finish"> | <img src="docs/screenshots/08a-reading.webp" width="200" alt="Manga being read"> | <img src="docs/screenshots/10-settings.webp" width="200" alt="Settings with backup"> |
+
+[See all screenshots](docs/screenshots/). The shows in them are invented and their covers were drawn for this project. Only Naruto is real, because the app has an episode guide for it.
+
+## What it does
+
+| Page | What you get |
+|---|---|
+| **Home** | Total time spent, a bookshelf where the most watched anime stand as books, and "Keep watching" with a one-tap **+ Add** |
+| **Watched** | Shonen and romance lists with status filters, seasons, movies, rewatches, your own rating and editable release dates |
+| **To Watch** | Genre, vibe and a short story on each card, and a filter with ten moods for shonen and ten for romance |
+| **Dramas** | K-dramas and C-dramas, with the hours needed to finish one before you start it |
+| **Manga** | Reading, Done and To Read, counted in chapters |
+| **Naruto guide** | Every episode of Naruto and Shippuden marked as canon, good filler or bad filler. It always shows the next one worth watching |
+| **Settings** | Three themes, glass effect, text size, button colour, and which parts of Home you want to see |
+
+Every change can be undone.
+
+## Install
+
+1. On a phone with **Android 8 or newer**, download [`Tsuzuku_v2.0.apk`](https://github.com/Ayush-5500/tsuzuku-app/releases/latest/download/Tsuzuku_v2.0.apk).
+2. Open the file. If Android asks, allow your browser to install apps.
+3. The app opens with a sample list so you can look around. When you are ready, go to **Settings → Start with an empty list**.
+
+To update, install the newer APK over the old one. Your list stays.
+
+## Your data
+
+- Your list is stored on your phone. There is no account and no tracking.
+- The app uses the internet only when you tap to find a poster. It then sends the title you typed to [AniList](https://anilist.co) (anime and manga) or [TVMaze](https://www.tvmaze.com) (dramas).
+- A backup is saved every week to `Download/Tsuzuku` on the phone. You can also back up, restore, or export everything as an Excel file that opens in Google Sheets.
+
+## Build it yourself
+
+You need Node.js, JDK 17 and the Android SDK (build-tools 36.0.0 and platform 34). The build script is for Windows. There is no Gradle and nothing to install with npm.
+
+Make a signing key once, in a folder named `key` (git ignores it). Put the same password in `key/password.txt`:
+
+```
+keytool -genkeypair -keystore key/tsuzuku.jks -alias tsuzuku -keyalg RSA -keysize 3072 -validity 12000
+```
+
+Then run:
+
+```
+node build.js 2.0
+node tests/logic.js
+powershell -ExecutionPolicy Bypass -File android/build.ps1 -VersionCode 2 -VersionName 2.0
+```
+
+The APK appears in `dist/`. If your JDK is in another folder, add `-Jdk "C:\path\to\jdk\bin"`.
+
+| Folder | What is in it |
+|---|---|
+| `src/` | The screens (`ui.js`), the counting, Excel and backup code (`logic.js`), and the style |
+| `android/` | The small Android shell around them, and the build script |
+| `data/` | The sample list, the drawn covers, and the scripts that make them |
+| `tests/` | Logic tests, and phone tests that tap through the real app on an emulator |
+
+## Versions
+
+| Version | Main changes |
+|---|---|
+| [2.0](https://github.com/Ayush-5500/tsuzuku-app/releases/tag/v2.0) | Opening animation, new icon, glass menu bubble, drama lists, editable release dates, empty list button |
+| [1.0](https://github.com/Ayush-5500/tsuzuku-app/releases/tag/v1.0) | First version |
+
+Details are in the [changelog](CHANGELOG.md). Plans for versions 3 and 4 are in the [roadmap](ROADMAP.md).
+
+## Credits and license
+
+- The code and the drawn covers are under the [MIT license](LICENSE).
+- The fonts are [Gabarito](src/OFL-Gabarito.txt) and [Figtree](src/OFL-Figtree.txt), under the SIL Open Font License.
+- Posters and dates you look up in the app come from AniList and TVMaze and belong to their owners.
+- Naruto belongs to its creators. This app is not connected to them.

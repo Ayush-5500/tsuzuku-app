@@ -1,0 +1,9 @@
+name: Bug
+description: Something looks wrong or does not work
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, and what did you tap before it? }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Phone and Android version }

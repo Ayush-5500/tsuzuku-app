@@ -1,6 +1,6 @@
 // Drives the real APK on the virtual phone "tztest" (port 5610), never on a real phone.
 const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path');
-const ADB = process.env.USERPROFILE + '/Android/Sdk/platform-tools/adb.exe', PKG = 'app.tsuzuku', APK = path.join(__dirname, `../dist/Tsuzuku_v${process.env.VER || '1.0'}.apk`);
+const ADB = process.env.USERPROFILE + '/Android/Sdk/platform-tools/adb.exe', PKG = 'app.tsuzuku', APK = path.join(__dirname, `../dist/Tsuzuku_v${process.env.VER || '2.0'}.apk`);
 const wait = ms => new Promise(r => setTimeout(r, ms)), adb = (...a) => execFileSync(ADB, ['-s', 'emulator-5610', ...a], { maxBuffer: 1e8 }), sh = c => { try { return adb('shell', c).toString().trim(); } catch (e) { return String(e.stdout || '').trim(); } };
 let ws, seq = 0; const waiting = {};
 const send = (method, params) => new Promise((ok, no) => { waiting[++seq] = m => m.error ? no(Error(m.error.message)) : ok(m.result); ws.send(JSON.stringify({ id: seq, method, params })); });
@@ -14,7 +14,7 @@ async function connect() {
   } catch { await wait(400); }
   throw Error('the page did not open: ' + sh('logcat -d -t 60 chromium:* AndroidRuntime:E Tsuzuku:* *:S'));
 }
-const open = async () => { const r = sh(`am start -W -n ${PKG}/.MainActivity`); await connect(); await wait(700); return (r.match(/TotalTime: (\d+)/) || [])[1]; }, stop = () => { ws?.close(); sh('am force-stop ' + PKG); };
+const open = async () => { const r = sh(`am start -W -n ${PKG}/.MainActivity`); await connect(); await js(`document.querySelector('#intro')?.remove();0`); await wait(700); return (r.match(/TotalTime: (\d+)/) || [])[1]; }, stop = () => { ws?.close(); sh('am force-stop ' + PKG); };
 const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
 const tapAt = async (x, y) => { await touch('touchStart', [[x, y]]); await wait(50); await touch('touchEnd', []); await wait(450); };
 const tap = async (sel, n = 0) => { const at = () => js(`(()=>{const e=document.querySelectorAll(${JSON.stringify(sel)})[${n}];if(!e)throw Error('missing '+${JSON.stringify(sel)});const f=e.closest('#page')?innerWidth/document.querySelector('#page').getBoundingClientRect().width:1,q=()=>{const b=e.getBoundingClientRect();return{x:b.x*f,y:b.y*f,width:b.width*f,height:b.height*f,top:b.top*f,bottom:b.bottom*f}};let r=q();if(e.closest('#page')&&(r.top<60||r.bottom>innerHeight-110)){e.scrollIntoView({block:'center'});r=q()}return [r.x+r.width/2,r.y+r.height/2]})()`); let p, q = await at(); do { p = q; await wait(130); q = await at(); } while (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1); await tapAt(...q); }; // waits until it stops moving

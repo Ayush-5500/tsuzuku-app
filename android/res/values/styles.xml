@@ -1,6 +1,5 @@
 <resources>
     <color name="bg">#0B121B</color>
-    <color name="icon">#14202E</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">#00000000</item>

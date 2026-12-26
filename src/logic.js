@@ -60,7 +60,14 @@ function relList(nodes) {
   return nodes.filter(m => [null, 'TV', 'TV_SHORT', 'ONA', 'MOVIE'].includes(m.format)).map(m => ({ n: m.title.english || m.title.romaji, s: REL_ST[m.status] || '', a: ymd(m.startDate), b: m.status === 'FINISHED' && m.format !== 'MOVIE' ? ymd(m.endDate) : '', ...(m.format === 'MOVIE' ? { m: 1 } : {}) }))
     .sort((a, b) => (a.a || '9999') < (b.a || '9999') ? -1 : 1);
 }
+/** Seasons and episodes that are out, from the main show and its sequels. "Part 2" and "Cour 2" belong to the season before. */
+function seasonsOf(nodes) {
+  const out = nodes.filter(m => /^(TV|TV_SHORT|ONA)$/.test(m.format) && /^(FINISHED|RELEASING|HIATUS)$/.test(m.status)), title = m => `${m.title.english || ''} ${m.title.romaji || ''}`;
+  return { seasons: out.filter((m, k) => !k || !/\b(part|cour) ?([2-9]|ii+)\b/i.test(title(m))).length, total: sum(out, m => m.status === 'FINISHED' ? m.episodes : m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : m.episodes) };
+}
 const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "Oct 2027" or "2027" to 2027-10 or 2027. Empty stays empty, anything else gives null. */
+const ymIn = s => { s = (s || '').trim(); if (!s) return ''; const m = s.match(/^(?:([a-z]{3})[a-z]*\.?,? +)?((?:19|20)\d\d)$/i), k = m && m[1] ? MON.findIndex(x => x.toLowerCase() === m[1].toLowerCase()) : 0; return !m || k < 0 ? null : m[2] + (k ? '-' + String(k).padStart(2, '0') : ''); };
 const when = s => s ? ((MON[+s.slice(5, 7)] || '') + ' ' + s.slice(0, 4)).trim() : '';
 
 // ---- Excel (.xlsx) = a zip of small XML files
@@ -187,11 +194,13 @@ function applyImport(p) {
 }
 
 // ---- starting data and backups
-const SETTINGS = { theme: 'rain', accent: 'theme', glass: 'strong', bounce: true, text: 'normal', soft: 'soft', back: true, animeMin: 21, dramaMin: 60, movieHours: 12.5, unit: 'days', backup: 'weekly', guide: true, shelf: true, split: true, hideDramas: false, addBy: 1, open: 'Home', sort: 'sheet', autoDone: true, ask: true, seasons: true, addN: 3 };
+const SETTINGS = { theme: 'rain', accent: 'theme', glass: 'strong', bounce: true, text: 'normal', soft: 'soft', back: true, animeMin: 21, dramaMin: 60, movieHours: 12.5, unit: 'days', backup: 'weekly', guide: true, shelf: true, split: true, hideDramas: false, addBy: 1, open: 'Home', sort: 'sheet', autoDone: true, ask: true, seasons: true, intro: true, addN: 3 };
 function fresh() {
   const items = JSON.parse(JSON.stringify(SEED.items)); let next = Math.max(...items.map(i => i.id)) + 1;
   return { v: 1, items, next, set: { ...SETTINGS }, guide: Object.fromEntries(Object.keys(SEED.naruto).map(k => [k, { seen: SEED.naruto[k].seen, labels: Object.fromEntries(SEED.naruto[k].arcs.flatMap((a, n) => a.label ? [[n, a.label]] : [])) }])) };
 }
+/** Empties the list. The Naruto card stays, back at episode 0, because its guide belongs to it. */
+function empty_() { DB.items = DB.items.filter(i => i.guide); for (const k in DB.guide) mark(k, G(k).types.split('').map((_, n) => n + 1), false), DB.guide[k].labels = {}; for (const i of DB.items) { i.status = 'About To'; delete i.rating; delete i.note; } DB.set.movieHours = 0; }
 /** Turns saved text into a list, or null when it is not ours. */
 function readBackup(text) {
   try {
@@ -200,4 +209,4 @@ function readBackup(text) {
     d.set = { ...SETTINGS, ...d.set }; for (const k in d.guide) d.guide[k].labels ||= {}; d.next = Math.max(d.next || 0, ...d.items.map(i => i.id + 1)); return d;
   } catch { return null; }
 }
-if (typeof module !== 'undefined') module.exports = { xlsx, readXlsx, planImport, applyImport, fresh, readBackup, exportTabs, addTo, animeHours, dramaHours, nextEp, goal, mark, labelOf, count, snap, of, TOPICS, zip, unzip, typeOf };
+if (typeof module !== 'undefined') module.exports = { empty_, xlsx, readXlsx, planImport, applyImport, fresh, readBackup, exportTabs, addTo, animeHours, dramaHours, nextEp, goal, mark, labelOf, count, snap, of, seasonsOf, ymIn, when, TOPICS, zip, unzip, typeOf };
