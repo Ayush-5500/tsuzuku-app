@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
@@ -12,6 +13,7 @@ import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
@@ -46,6 +48,7 @@ public class MainActivity extends Activity {
     private final ExecutorService files = Executors.newSingleThreadExecutor(), net = Executors.newFixedThreadPool(2);
     private String bars = "";
     private boolean paused, left;
+    private volatile boolean follow; // the page wants every finger move until the finger lifts
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -54,11 +57,19 @@ public class MainActivity extends Activity {
         android.view.WindowManager.LayoutParams p = getWindow().getAttributes();
         p.preferredRefreshRate = best;
         getWindow().setAttributes(p);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         show();
     }
 
+    /** Sideways for the sheets, with the status bar away for more rows. Everything else stays upright. */
+    private void side(boolean on) {
+        setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | (on ? View.SYSTEM_UI_FLAG_FULLSCREEN : View.SYSTEM_UI_FLAG_LAYOUT_STABLE));
+    }
+    @JavascriptInterface public void turn(boolean on) { runOnUiThread(() -> side(on)); }
+    @JavascriptInterface public void follow() { follow = true; }
+
     private void show() {
+        side(false); // a new page starts upright
         web = new WebView(this);
         web.setBackgroundColor(0xFF0B121B);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -82,13 +93,18 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() != MotionEvent.ACTION_MOVE) follow = false;
+            else if (follow) { float d = getResources().getDisplayMetrics().density; web.evaluateJavascript("follow(" + e.getX() / d + "," + e.getY() / d + ")", null); }
+            return false;
+        });
         web.setOnApplyWindowInsetsListener((v, in) -> {
             float d = getResources().getDisplayMetrics().density;
             int bottom = in.getSystemWindowInsetBottom(), bar = in.getStableInsetBottom();
             boolean keys = bottom > bar + 100 * d;
             android.view.ViewGroup.MarginLayoutParams m = (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
             if (m.bottomMargin != (keys ? bottom : 0)) { m.bottomMargin = keys ? bottom : 0; v.setLayoutParams(m); } // the page shrinks above the keyboard
-            bars = "window.bars&&bars(" + in.getSystemWindowInsetTop() / d + "," + bar / d + "," + keys + ")";
+            bars = "window.bars&&bars(" + in.getSystemWindowInsetTop() / d + "," + bar / d + "," + keys + "," + in.getSystemWindowInsetLeft() / d + "," + in.getSystemWindowInsetRight() / d + ")";
             web.evaluateJavascript(bars, null);
             return in;
         });
@@ -233,7 +249,7 @@ public class MainActivity extends Activity {
         } finally { c.disconnect(); }
     }
     @JavascriptInterface public void net(String id, String url, String body) {
-        net.execute(() -> { String got = null; try { got = new String(fetch(url, body), "UTF-8"); } catch (Exception e) { Log.w("Tsuzuku", "online " + e.getMessage()); } tell("netDone", id, got); });
+        net.execute(() -> { String got = null; try { got = new String(fetch(url, body), "UTF-8"); } catch (Exception e) { Log.w("Tsuzuku", "online " + e.getMessage()); if ("answer 429".equals(e.getMessage())) got = "429"; } tell("netDone", id, got); });
     }
     @JavascriptInterface public void posterFrom(String id, String name, String url) {
         net.execute(() -> { String got = null; try { keepPoster(name, fetch(url, null)); got = name; } catch (Exception e) { Log.w("Tsuzuku", "poster " + e.getMessage()); } tell("netDone", id, got); });

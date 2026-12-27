@@ -1,5 +1,33 @@
 # What changed
 
+## 5.2 (27 December 2026)
+
+Includes everything made for 5.1, which had no release of its own here. Your list, ratings and settings from 1.0 to 4.0 stay when you update.
+
+**New**
+
+- **Check For New Seasons** in Settings. It goes online only when pressed, shows what it finds with Add or Skip, and never changes a watched number by itself
+- **Duplicate warning:** a title that is already in the other list is kept only in Watched, also when it is typed into a sheet
+- **Sheets turn sideways**, and can be edited that way
+- **Save button** inside the sheets, which also updates the automatic backup
+- **Watching** in a To Watch sheet moves the title to Watched, and To Watch in a Watched sheet moves it back
+- **More in the Excel export:** a total row, a column for each season, a Time Spent sheet, Primary Category, drama hours and the episode guides. The guides are export only: changes made to them in Excel do not come back into the app
+
+**Changed**
+
+- **Dramas on Home** open only after pulling up at the bottom and holding still for about a second
+- **The rating** is on the same line as the anime name
+
+**Fixed**
+
+- Typing a Watched number no longer ticks episodes marked Skip. A number that is too high is refused, and an Excel import lowers it to the highest one allowed
+- The bounce follows the finger more closely, and a swipe made right after it is no longer ignored
+- Slanted swipes scroll the page instead of stretching it sideways
+
+**Not fixed yet**
+
+- Scrolling inside a title can drop frames with Strong glass
+
 ## 4.0 (27 December 2026)
 
 **New**

@@ -1,6 +1,6 @@
 // Drives the real APK on the virtual phone "tztest" (port 5610, or PORT=...), never on a real phone.
 const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path');
-const ADB = process.env.USERPROFILE + '/Android/Sdk/platform-tools/adb.exe', PORT = process.env.PORT || '5610', PKG = 'app.tsuzuku', APK = path.join(__dirname, `../dist/Tsuzuku_v${process.env.VER || '4.0'}.apk`);
+const ADB = process.env.USERPROFILE + '/Android/Sdk/platform-tools/adb.exe', PORT = process.env.PORT || '5610', PKG = 'app.tsuzuku', APK = path.join(__dirname, `../dist/Tsuzuku_v${process.env.VER || '5.2'}.apk`);
 const wait = ms => new Promise(r => setTimeout(r, ms)), adb = (...a) => execFileSync(ADB, ['-s', 'emulator-' + PORT, ...a], { maxBuffer: 1e8 }), sh = c => { try { return adb('shell', c).toString().trim(); } catch (e) { return String(e.stdout || '').trim(); } };
 let ws, seq = 0; const waiting = {};
 const send = (method, params) => new Promise((ok, no) => { waiting[++seq] = m => m.error ? no(Error(m.error.message)) : ok(m.result); ws.send(JSON.stringify({ id: seq, method, params })); });
