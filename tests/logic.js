@@ -14,13 +14,26 @@ const find = n => DB.items.find(i => i.name === n);
   for (const k of ['shonen', 'romance']) { assert.equal(L.TOPICS[k].length, 10); for (const t of L.TOPICS[k]) assert(L.of('want', k).filter(t[1]).length, t[0]); }
   // online details: seasons in parts count once, unaired ones not at all
   const m = (format, status, episodes, english, next) => ({ format, status, episodes, title: { english }, nextAiringEpisode: next && { episode: next } });
-  assert.deepEqual(L.seasonsOf([m('TV', 'FINISHED', 25, 'Show'), m('TV', 'FINISHED', 12, 'Show Season 2'), m('TV', 'FINISHED', 12, 'Show Season 2 Part 2'), m('MOVIE', 'FINISHED', 1, 'Show Movie'), m('TV', 'RELEASING', 24, 'Show Season 3', 6), m('TV', 'NOT_YET_RELEASED', 12, 'Show Season 4')]), { seasons: 3, total: 54 });
+  assert.deepEqual(L.seasonsOf([m('TV', 'FINISHED', 25, 'Show'), m('TV', 'FINISHED', 12, 'Show Season 2'), m('TV', 'FINISHED', 12, 'Show Season 2 Part 2'), m('MOVIE', 'FINISHED', 1, 'Show Movie'), m('TV', 'RELEASING', 24, 'Show Season 3', 6), m('TV', 'NOT_YET_RELEASED', 12, 'Show Season 4')]), { seasons: 3, total: 54, eps: [25, 24, 5].map(n => '0'.repeat(n)) });
   for (const [a, b] of [['Oct 2027', '2027-10'], ['october 2027', '2027-10'], ['2027', '2027'], ['', ''], ['abc 2027', null], ['soon', null]]) assert.equal(L.ymIn(a), b, a); assert.equal(L.when(L.ymIn('Mar 2028')), 'Mar 2028');
+  // seasons: every title's season sizes agree with the user's own numbers
+  reset(); const len = e => e.map(x => x.length), on = e => e.map(x => x.split('1').length - 1);
+  for (const [id, z] of Object.entries(SEED.sizes)) { const i = DB.items.find(i => i.id === +id); assert.equal(z.reduce((a, b) => a + b), i.total, i.name); if (i.seasons) assert.equal(z.length, i.seasons, i.name); }
+  for (const i of an.concat(L.of('want')).filter(i => !i.guide && !i.parts)) { const j = DB.items.find(x => x.id === i.id), e = L.epsOf(j); assert.equal(on(e).reduce((a, b) => a + b, 0), j.seen || 0, j.name); assert.equal(len(e).reduce((a, b) => a + b, 0), j.total || 0, j.name); if (j.seasons) assert.equal(e.length, j.seasons, j.name); }
+  const nt = find('Nine Tides'); assert.deepEqual(on(L.epsOf(nt)), [27, 28, 9, 0]);
+  let e = L.epsOf(nt); e[3] = '1' + e[3].slice(1); L.setEps(nt, e); assert.deepEqual([nt.seen, nt.total, nt.seasons], [65, 110, 4]); L.addTo(nt, 2); assert.deepEqual(on(L.epsOf(nt)), [27, 28, 9, 3], 'goes on after the last watched one');
+  nt.seen = 65; assert.deepEqual(on(L.epsOf(nt)), [27, 28, 9, 1]); nt.total = 114; assert.equal(L.epsOf(nt)[3].length, 32); nt.seasons = 5; assert.equal(L.epsOf(nt).length, 5); nt.seasons = 4;
+  nt.sNotes = { 1: 'a', 3: 'c' }; L.dropSeason(nt, 1); assert.deepEqual([nt.seasons, nt.sNotes, nt.seen, nt.total], [3, { 1: 'a', 2: 'c' }, 37, 86]);
+  const pt = find('Paper Tigers'); L.setEps(pt, ['11111111']); assert.deepEqual([pt.status, pt.seen], ['Done', 8]); L.setEps(pt, ['11111111', '000']); assert.deepEqual([pt.total, pt.seasons, pt.seen], [11, 2, 8]);
+  // the last gap is filled when nothing comes after it
+  const cb = find('Cherry Lane Bakery'); L.setEps(cb, ['0' + '1'.repeat(24), '1'.repeat(12)]); L.addTo(cb, 1); assert.equal(cb.seen, 37); assert(!L.epsOf(cb).join('').includes('0'));
+  // a list from 2.0 gets the new settings, nothing else moves
+  reset(); const v2 = JSON.parse(JSON.stringify(DB)); delete v2.set.places; const up = L.readBackup(JSON.stringify(v2)); assert.deepEqual(up.set.places, ['Crunchyroll', 'Netflix']); assert.deepEqual(up.items, v2.items);
   // Excel out and back in: an untouched copy changes nothing, an edited one brings exactly the edits
   reset(); const bytes = L.xlsx(L.exportTabs()); fs.writeFileSync(path.join(__dirname, '../dist/test.xlsx'), bytes);
   let p = L.planImport(await L.readXlsx(bytes)); assert.deepEqual([p.add, p.edit], [[], []]);
-  find('Storm Courier').seen = 130; find('Storm Courier').rating = 9.7; find('Second Serve').name = 'New "one" <&>'; const b2 = L.xlsx(L.exportTabs()); reset();
-  p = L.planImport(await L.readXlsx(b2)); assert.deepEqual([p.add.map(a => a.name), p.edit.map(e => e.to)], [['New "one" <&>'], [{ rating: 9.7, seen: 130 }]]); L.applyImport(p); assert.equal(find('Storm Courier').seen, 130); assert(find('New "one" <&>').id > 57);
+  find('Storm Courier').seen = 130; find('Storm Courier').rating = 9.7; find('Storm Courier').where = 'Netflix'; find('Second Serve').name = 'New "one" <&>'; const b2 = L.xlsx(L.exportTabs()); reset();
+  p = L.planImport(await L.readXlsx(b2)); assert.deepEqual([p.add.map(a => a.name), p.edit.map(e => e.to)], [['New "one" <&>'], [{ rating: 9.7, seen: 130, where: 'Netflix' }]]); L.applyImport(p); assert.equal(find('Storm Courier').seen, 130); assert(find('New "one" <&>').id > 57);
   // an empty list still counts, saves and loads
   reset(); L.empty_(); assert.deepEqual([DB.items.map(i => [i.name, i.seen, i.status]), L.animeHours(), L.nextEp()], [[['Naruto', 0, 'About To']], 0, { k: 'naruto', e: 1 }]); assert(L.readBackup(JSON.stringify(DB))); reset();
   // backups

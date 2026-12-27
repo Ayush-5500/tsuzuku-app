@@ -1,14 +1,14 @@
-// Drives the real APK on the virtual phone "tztest" (port 5610), never on a real phone.
+// Drives the real APK on the virtual phone "tztest" (port 5610, or PORT=...), never on a real phone.
 const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path');
-const ADB = process.env.USERPROFILE + '/Android/Sdk/platform-tools/adb.exe', PKG = 'app.tsuzuku', APK = path.join(__dirname, `../dist/Tsuzuku_v${process.env.VER || '2.0'}.apk`);
-const wait = ms => new Promise(r => setTimeout(r, ms)), adb = (...a) => execFileSync(ADB, ['-s', 'emulator-5610', ...a], { maxBuffer: 1e8 }), sh = c => { try { return adb('shell', c).toString().trim(); } catch (e) { return String(e.stdout || '').trim(); } };
+const ADB = process.env.USERPROFILE + '/Android/Sdk/platform-tools/adb.exe', PORT = process.env.PORT || '5610', PKG = 'app.tsuzuku', APK = path.join(__dirname, `../dist/Tsuzuku_v${process.env.VER || '3.0'}.apk`);
+const wait = ms => new Promise(r => setTimeout(r, ms)), adb = (...a) => execFileSync(ADB, ['-s', 'emulator-' + PORT, ...a], { maxBuffer: 1e8 }), sh = c => { try { return adb('shell', c).toString().trim(); } catch (e) { return String(e.stdout || '').trim(); } };
 let ws, seq = 0; const waiting = {};
 const send = (method, params) => new Promise((ok, no) => { waiting[++seq] = m => m.error ? no(Error(m.error.message)) : ok(m.result); ws.send(JSON.stringify({ id: seq, method, params })); });
 const js = async e => { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
 async function connect() {
   for (let i = 0; i < 40; i++) try {
-    adb('forward', 'tcp:9361', 'localabstract:webview_devtools_remote_' + sh('pidof ' + PKG).split(' ')[0]);
-    const t = (await (await fetch('http://127.0.0.1:9361/json')).json()).find(x => x.type === 'page');
+    adb('forward', 'tcp:' + (+PORT + 3751), 'localabstract:webview_devtools_remote_' + sh('pidof ' + PKG).split(' ')[0]);
+    const t = (await (await fetch(`http://127.0.0.1:${+PORT + 3751}/json`)).json()).find(x => x.type === 'page');
     ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((a, b) => { ws.onopen = a; ws.onerror = b; });
     ws.onclose = () => Object.values(waiting).forEach(w => w({ error: { message: 'closed' } })); ws.onmessage = m => { m = JSON.parse(m.data); waiting[m.id]?.(m); }; await js('DB.v'); return;
   } catch { await wait(400); }

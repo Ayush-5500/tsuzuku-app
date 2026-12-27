@@ -2,13 +2,16 @@
 const fs = require('fs'), path = require('path'), here = f => path.join(__dirname, f), read = f => fs.readFileSync(here(f), 'utf8');
 const seed = JSON.parse(read('data/seed.json')), www = here('dist/www');
 for (const i of seed.items) { if (fs.existsSync(here(`data/posters/${i.id}.webp`))) i.img = `p${i.id}.webp`; if (i.name === 'Naruto') i.guide = true; }
-// the opening is part of the page itself, so it covers the screen from the first frame. The brush = a mask that uncovers the ink circle.
-const M = JSON.parse(read('src/mark.json')), pt = d => [54 + M.r * Math.cos(d * Math.PI / 180), 54 + M.r * Math.sin(d * Math.PI / 180)].map(n => n.toFixed(2)).join(' '), mid = (M.start + M.end) / 2;
-const drops = (n, q) => Array.from({ length: n }, (_, i) => `<i style="left:${(i * 61.8 + q * 7) % 100}%;top:${((i * 38.2 + i * i * .73) % 100).toFixed(1)}%;height:${22 + i * 13 % 46 + q * 14}px;opacity:${(.18 + i % 5 * .13).toFixed(2)}"></i>`).join('');
-const intro = `<div id=intro aria-hidden=true><div class=sky></div><div class=rain>${drops(34, 0)}</div><div class=rain>${drops(18, 1)}</div><div class=mark><i class=glow></i>
-<svg viewBox="0 0 108 108"><defs><linearGradient id=ig gradientUnits=userSpaceOnUse x1=76 y1=32 x2=32 y2=76><stop stop-color="#ff6b6f"/><stop offset=1 stop-color="#c9283a"/></linearGradient><linearGradient id=iw x2=.4 y2=1><stop stop-color="#fff"/><stop offset=1 stop-color="#cfdce8"/></linearGradient><mask id=im maskUnits=userSpaceOnUse x=0 y=0 width=108 height=108><path class=brush pathLength=1 fill=none stroke="#fff" stroke-width=15 d="M${pt(M.start - 2)}A${M.r} ${M.r} 0 0 1 ${pt(mid)}A${M.r} ${M.r} 0 0 1 ${pt(M.end)}"/></mask></defs><g mask="url(#im)" fill="url(#ig)">${M.ring.map(d => `<path d="${d}"/>`).join('')}</g></svg>
-<svg class=tri viewBox="0 0 108 108"><path fill="url(#iw)" d="${M.play}"/></svg><svg class=tip viewBox="0 0 108 108"><circle cx="${M.dot[0]}" cy="${M.dot[1]}" r=2.4 fill="#5ccbff"/></svg><div class=lit><i></i></div></div><b>TSUZUKU</b></div>`;
-const js = `const SEED = ${JSON.stringify(seed)}, VERSION = ${JSON.stringify(process.argv[2] || '2.0')};\n` + ['logic', 'ui'].map(n => read(`src/${n}.js`).replace(/^if \(typeof module.*$/m, '')).join('\n;\n');
+// episodes per season for the sample titles: the total shared out evenly
+seed.sizes = Object.fromEntries(seed.items.filter(i => i.seasons > 1 && i.total && !i.guide).map(i => [i.id, Array.from({ length: i.seasons }, (_, k) => Math.floor(i.total * (k + 1) / i.seasons) - Math.floor(i.total * k / i.seasons))]));
+// the opening is part of the page itself, so it covers the screen from the first frame. Every stroke and letter is its own small layer that flies in.
+const M = JSON.parse(read('src/mark.json')), pc = n => (n / 1.08).toFixed(2) + '%';
+const fly = (k, n) => { const a = (k * 137.5 + 20) * Math.PI / 180; return `--x:${Math.round(Math.cos(a) * 60)}vmax;--y:${Math.round(Math.sin(a) * 60)}vmax;--r:${(k % 2 ? -1 : 1) * (120 + k * 23 % 130)}deg;--d:${(k / n * .2).toFixed(3)}s`; }; // from all sides, all landing together
+const kanji = M.strokes.map(s => `<path d="${s.d}" stroke-width="${s.w}"/>`).join('');
+const intro = `<div id=intro aria-hidden=true><div class=mark><i class=glow></i><svg class=burst viewBox="0 0 108 108"><path d="${M.burst}" fill="#de3e4a" stroke="#de3e4a" stroke-width=8 stroke-linejoin=round /><path d="${M.burst}" fill="#fff" stroke="${M.ink}" stroke-width=2.4 stroke-linejoin=round /></svg>
+${M.strokes.map((s, k) => `<svg class=fly viewBox="${s.box.join(' ')}" style="left:${pc(s.box[0])};top:${pc(s.box[1])};width:${pc(s.box[2])};height:${pc(s.box[3])};${fly(k, 13)}"><path d="${s.d}" fill=none stroke="#fff" stroke-width="${s.w}"/></svg>`).join('')}
+<svg class=inked viewBox="0 0 108 108" fill=none stroke="${M.ink}">${kanji}</svg></div><b>${[...'TSUZUKU'].map((c, k) => `<span class=fly style="${fly(k + 4, 11)}">${c}</span>`).join('')}</b></div>`;
+const js = `const SEED = ${JSON.stringify(seed)}, VERSION = ${JSON.stringify(process.argv[2] || '3.0')};\n` + ['logic', 'ui'].map(n => read(`src/${n}.js`).replace(/^if \(typeof module.*$/m, '')).join('\n;\n');
 new Function(js); // stops here on a syntax error or a name declared twice
 fs.rmSync(www, { recursive: true, force: true }); fs.mkdirSync(www, { recursive: true });
 for (const f of ['gab.ttf', 'fig.ttf']) fs.copyFileSync(here('src/' + f), path.join(www, f)); for (const f of fs.readdirSync(here('data/posters'))) fs.copyFileSync(here('data/posters/' + f), path.join(www, 'p' + f)); // no subfolder: aapt2 on Windows writes its slash the wrong way round

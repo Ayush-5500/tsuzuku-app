@@ -11,10 +11,37 @@ const snap = v => Math.min(10, Math.max(1, Math.round(v * 10) / 10)); // ratings
 function addTo(i, n) {
   if (i.guide) { for (let k = 0; k < n; k++) { const x = nextEp(); if (!x) break; mark(x.k, [x.e], true); } }
   else i.seen = Math.max(0, i.total ? Math.min(i.total, (i.seen || 0) + n) : (i.seen || 0) + n);
+  moved(i, n > 0);
+}
+/** After the watched number changed: the status follows it. */
+function moved(i, up) {
   const manga = i.list === 'manga';
   if (i.seen && (i.status === 'About To' || i.status === 'To Read')) i.status = manga ? 'Reading' : 'On Going';
-  if (DB.set.autoDone && i.total && i.seen >= i.total && n > 0 && !(manga && i.release !== 'Finished')) i.status = 'Done';
+  if (DB.set.autoDone && i.total && i.seen >= i.total && up && !(manga && i.release !== 'Finished')) i.status = 'Done';
   i.t = Date.now();
+}
+
+// ---- seasons and episodes. i.eps = one text per season, a 1 or 0 for each episode; it is only stored once the user ticked or changed something.
+// SEED.sizes = the usual season sizes by title. The user's own numbers (seasons, total, seen) always win: epsOf() fits the ticks to them.
+function epsOf(i) {
+  if (i.guide) return ['naruto', 'shippuden'].map(k => DB.guide[k].seen);
+  const s = i.eps ? [...i.eps] : (SEED.sizes[i.id] || []).map(n => '0'.repeat(n)), n = i.seasons || s.length || +!!(i.total || i.seen); if (!n) return [];
+  while (s.length < n) s.push(''); s.length = n;
+  let more = Math.max(i.total || 0, i.seen || 0) - sum(s, x => x.length); if (!i.total) more = Math.max(0, more);
+  if (more > 0) s[n - 1] += '0'.repeat(more); for (let k = n - 1; more < 0; k--) { const cut = Math.min(s[k].length, -more); s[k] = s[k].slice(0, s[k].length - cut); more += cut; }
+  const a = [...s.join('')]; let d = (i.seen || 0) - a.filter(x => x === '1').length, p = a.lastIndexOf('1');
+  for (; d > 0; d--) { if (++p >= a.length) p = 0; while (a[p] === '1') p = (p + 1) % a.length; a[p] = '1'; } // on from the last watched one, then the gaps
+  for (; d < 0; d++) a[a.lastIndexOf('1')] = '0';
+  let at = 0; return s.map(x => a.slice(at, at += x.length).join(''));
+}
+/** Stores new seasons and brings the title's own numbers in line with them. */
+function setEps(i, eps) {
+  const was = i.seen || 0, old = sum(epsOf(i), x => x.length), now = sum(eps, x => x.length);
+  i.eps = eps; i.seasons = eps.length; if (now !== old || i.total) i.total = now || undefined; i.seen = sum(eps, x => x.split('1').length - 1); if (i.seen !== was) moved(i, i.seen > was); i.t = Date.now();
+}
+function dropSeason(i, k) {
+  const names = Array.from({ length: i.seasons || 0 }, (_, j) => i.sNotes?.[j + 1]); names.splice(k, 1);
+  setEps(i, epsOf(i).filter((_, j) => j !== k)); i.sNotes = Object.fromEntries(names.flatMap((n, j) => n ? [[j + 1, n]] : []));
 }
 
 // ---- Naruto guide: SEED.naruto holds the episode types and arcs, DB.guide only what the user changed or watched
@@ -63,7 +90,8 @@ function relList(nodes) {
 /** Seasons and episodes that are out, from the main show and its sequels. "Part 2" and "Cour 2" belong to the season before. */
 function seasonsOf(nodes) {
   const out = nodes.filter(m => /^(TV|TV_SHORT|ONA)$/.test(m.format) && /^(FINISHED|RELEASING|HIATUS)$/.test(m.status)), title = m => `${m.title.english || ''} ${m.title.romaji || ''}`;
-  return { seasons: out.filter((m, k) => !k || !/\b(part|cour) ?([2-9]|ii+)\b/i.test(title(m))).length, total: sum(out, m => m.status === 'FINISHED' ? m.episodes : m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : m.episodes) };
+  const eps = []; out.forEach((m, k) => { const n = '0'.repeat((m.status !== 'FINISHED' && m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : m.episodes) || 0); if (k && /\b(part|cour) ?([2-9]|ii+)\b/i.test(title(m))) eps[eps.length - 1] += n; else eps.push(n); });
+  return { seasons: eps.length, total: sum(eps, x => x.length), eps };
 }
 const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** "Oct 2027" or "2027" to 2027-10 or 2027. Empty stays empty, anything else gives null. */
@@ -134,16 +162,16 @@ async function readXlsx(bytes) {
 
 const seasonCells = (i, n) => { const s = i.seasons || 0, c = k => `Season-${k}` + (i.sNotes?.[k] ? ` (${i.sNotes[k]})` : ''); return s > n ? [c(1), 'To', c(s), ...Array(n - 3).fill('')] : Array.from({ length: n }, (_, k) => k < s ? c(k + 1) : ''); };
 function exportTabs() {
-  const W = (kind, n) => [['Sl.No', 'Anime Names', 'Rating', 'Status', 'Total Epi', 'Epi Watched', ...Array.from({ length: n }, (_, k) => `Season-${k + 1}`), 'Movies', 'Release Status', 'No Of Rewatches', 'Notes'], ...of('anime', kind).map((i, k) => [k + 1, i.name, i.rating || '', i.status, i.total, i.seen, ...seasonCells(i, n), i.movies, i.release, i.rewatches, i.note])];
+  const W = (kind, n) => [['Sl.No', 'Anime Names', 'Rating', 'Status', 'Total Epi', 'Epi Watched', ...Array.from({ length: n }, (_, k) => `Season-${k + 1}`), 'Movies', 'Release Status', 'No Of Rewatches', 'Notes', 'Where I Watched It'], ...of('anime', kind).map((i, k) => [k + 1, i.name, i.rating || '', i.status, i.total, i.seen, ...seasonCells(i, n), i.movies, i.release, i.rewatches, i.note, i.where])];
   const eps = i => i.epsText || (i.movie ? 'Movie' : i.total);
-  const D = kind => [['Sl.No', 'Drama Names', 'Rating', 'Status', 'Total Epi', 'Epi Watched', 'Minutes per Epi', 'Time(hrs)', 'About'], ...of('drama', kind).map((i, k) => [k + 1, i.name, i.rating || 0, i.status, i.total, i.seen, i.min, Math.round(i.seen * (i.min || DB.set.dramaMin) / 6) / 10, i.vibe])];
+  const D = kind => [['Sl.No', 'Drama Names', 'Rating', 'Status', 'Total Epi', 'Epi Watched', 'Minutes per Epi', 'Time(hrs)', 'About', 'Where I Watched It'], ...of('drama', kind).map((i, k) => [k + 1, i.name, i.rating || 0, i.status, i.total, i.seen, i.min, Math.round(i.seen * (i.min || DB.set.dramaMin) / 6) / 10, i.vibe, i.where])];
   const h = animeHours(), all = h + DB.set.movieHours, r1 = x => Math.round(x * 100) / 100;
   const parts = DB.items.filter(i => i.parts);
   return [
-    ['Shounen Animes', [7, 38, 8, 11, 10, 12, 14, 12, 12, 12, 9, 18, 16, 10], W('shonen', 4)], ['Romance Animes', [7, 50, 8, 11, 10, 12, 14, 14, 12, 9, 20, 16, 10], W('romance', 3)],
+    ['Shounen Animes', [7, 38, 8, 11, 10, 12, 14, 12, 12, 12, 9, 18, 16, 10, 20], W('shonen', 4)], ['Romance Animes', [7, 50, 8, 11, 10, 12, 14, 14, 12, 9, 20, 16, 10, 20], W('romance', 3)],
     ['To Watch Shonen', [7, 38, 14, 28, 28, 40, 90], [['Slno', 'Name of Anime', 'No of Episodes', 'Genre', 'Vibe', 'Primary Category', 'Story Summary'], ...of('want', 'shonen').map((i, k) => [k + 1, i.name, eps(i), i.genre, i.vibe, i.topic, i.story])]],
     ['To Watch Romance', [7, 48, 32, 38, 30, 90], [['Slno', 'Name of Anime', 'Genre', 'Vibe', 'No of Episodes', 'Story Summary'], ...of('want', 'romance').map((i, k) => [k + 1, i.name, i.genre, i.vibe, eps(i), i.story])]],
-    ['K Drama', [7, 36, 8, 11, 10, 12, 16, 10, 40], D('k')], ['C Drama', [7, 36, 8, 11, 10, 12, 16, 10, 40], D('c')],
+    ['K Drama', [7, 36, 8, 11, 10, 12, 16, 10, 40, 20], D('k')], ['C Drama', [7, 36, 8, 11, 10, 12, 16, 10, 40, 20], D('c')],
     ['Mangas', [7, 44, 11, 14, 14, 8, 20], [['Sl.No', 'Manga Names', 'Status', 'Total Chapters', 'Chapters Read', 'Rating', 'Release Status'], ...of('manga').map((i, k) => [k + 1, i.name, i.status, i.total, i.seen, i.rating || '', i.release])]],
     ...parts.map(p => [p.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31), [14, 44, 10, 12, 10], [['Arc', 'Name', 'Episodes', 'Type', 'Watched'], ...p.parts.map(x => [x.arc, x.name, x.total, x.type, x.done ? 'Yes' : ''])]]),
     ['Naruto Watch Order', [12, 10, 46, 14, 10], [['Series', 'Episode', 'Arc', 'Type', 'Watched'], ...['naruto', 'shippuden'].flatMap(k => Array.from(G(k).types, (_, j) => { const e = j + 1, n = arcOf(k, e); return [k === 'naruto' ? 'Naruto' : 'Shippuden', e, G(k).arcs[n].name, { c: 'Canon', g: 'Good filler', b: 'Bad filler' }[typeOf(k, e, n)], saw(k, e) ? 'Yes' : '']; }))]],
@@ -169,7 +197,7 @@ function planImport(tabs) {
       const x = {}, put = (k, v) => { if (v !== undefined && v !== '' && !Number.isNaN(v)) x[k] = typeof v === 'string' ? v.trim() : v; };
       const st = String(g('status') ?? '').trim().toLowerCase();
       put('status', (list === 'manga' ? MSTAT : STAT).find(s => s.toLowerCase() === st)); put('rating', numIn(g('rating')));
-      if (list === 'anime' || list === 'drama') { put('total', numIn(g('totalepi'))); put('seen', numIn(g('epiwatched'))); }
+      if (list === 'anime' || list === 'drama') { put('total', numIn(g('totalepi'))); put('seen', numIn(g('epiwatched'))); put('where', String(g('whereiwatchedit') ?? '')); }
       if (list === 'anime') { put('movies', numIn(g('movies'))); put('release', String(g('releasestatus') ?? '')); put('rewatches', numIn(g('noofrewatches'))); put('note', String(r[noteCol] ?? ''));
         const ns = head.flatMap((h, c) => /^season\d+$/.test(h) ? [String(r[c] ?? '').match(/season-?\s*(\d+)/i)?.[1]] : []).filter(Boolean).map(Number); if (ns.length) x.seasons = Math.max(...ns); }
       if (list === 'drama') { put('min', numIn(g('minutesperepi'))); put('vibe', g('about')); }
@@ -194,13 +222,13 @@ function applyImport(p) {
 }
 
 // ---- starting data and backups
-const SETTINGS = { theme: 'rain', accent: 'theme', glass: 'strong', bounce: true, text: 'normal', soft: 'soft', back: true, animeMin: 21, dramaMin: 60, movieHours: 12.5, unit: 'days', backup: 'weekly', guide: true, shelf: true, split: true, hideDramas: false, addBy: 1, open: 'Home', sort: 'sheet', autoDone: true, ask: true, seasons: true, intro: true, addN: 3 };
+const SETTINGS = { theme: 'rain', accent: 'theme', glass: 'strong', bounce: true, text: 'normal', soft: 'soft', back: true, animeMin: 21, dramaMin: 60, movieHours: 12.5, unit: 'days', backup: 'weekly', guide: true, shelf: true, split: true, hideDramas: false, addBy: 1, open: 'Home', sort: 'sheet', autoDone: true, ask: true, seasons: true, intro: true, addN: 3, places: ['Crunchyroll', 'Netflix'] };
 function fresh() {
   const items = JSON.parse(JSON.stringify(SEED.items)); let next = Math.max(...items.map(i => i.id)) + 1;
   return { v: 1, items, next, set: { ...SETTINGS }, guide: Object.fromEntries(Object.keys(SEED.naruto).map(k => [k, { seen: SEED.naruto[k].seen, labels: Object.fromEntries(SEED.naruto[k].arcs.flatMap((a, n) => a.label ? [[n, a.label]] : [])) }])) };
 }
 /** Empties the list. The Naruto card stays, back at episode 0, because its guide belongs to it. */
-function empty_() { DB.items = DB.items.filter(i => i.guide); for (const k in DB.guide) mark(k, G(k).types.split('').map((_, n) => n + 1), false), DB.guide[k].labels = {}; for (const i of DB.items) { i.status = 'About To'; delete i.rating; delete i.note; } DB.set.movieHours = 0; }
+function empty_() { DB.items = DB.items.filter(i => i.guide); for (const k in DB.guide) mark(k, G(k).types.split('').map((_, n) => n + 1), false), DB.guide[k].labels = {}; for (const i of DB.items) { i.status = 'About To'; delete i.rating; delete i.note; delete i.where; } DB.set.movieHours = 0; }
 /** Turns saved text into a list, or null when it is not ours. */
 function readBackup(text) {
   try {
@@ -209,4 +237,4 @@ function readBackup(text) {
     d.set = { ...SETTINGS, ...d.set }; for (const k in d.guide) d.guide[k].labels ||= {}; d.next = Math.max(d.next || 0, ...d.items.map(i => i.id + 1)); return d;
   } catch { return null; }
 }
-if (typeof module !== 'undefined') module.exports = { empty_, xlsx, readXlsx, planImport, applyImport, fresh, readBackup, exportTabs, addTo, animeHours, dramaHours, nextEp, goal, mark, labelOf, count, snap, of, seasonsOf, ymIn, when, TOPICS, zip, unzip, typeOf };
+if (typeof module !== 'undefined') module.exports = { empty_, xlsx, readXlsx, planImport, applyImport, fresh, readBackup, exportTabs, addTo, animeHours, dramaHours, nextEp, goal, mark, labelOf, count, snap, of, seasonsOf, ymIn, when, TOPICS, zip, unzip, typeOf, epsOf, setEps, dropSeason };

@@ -1,5 +1,18 @@
 # What changed
 
+## 3.0 (27 December 2026)
+
+**New**
+
+- **New app icon:** a manga speech burst with 続, the first character of "Tsuzuku"
+- **New opening:** the strokes of 続 and the letters of the name fly in from all sides, lock together and bounce. A tap skips it, and Settings can turn it off
+- **Episodes in every season:** tap a season number to see its episodes, and tap an episode to mark it
+- **Season colours:** green is watched, yellow is partly watched, grey is not watched
+- **Edit by hand:** add, change and remove seasons, episodes and the parts of a series, with Undo
+- **Where I Watched It** for anime and dramas, chosen on the Edit page. The list of places is in Settings, and the Excel file has a column for it
+
+Your list, ratings and settings from 1.0 and 2.0 stay when you update.
+
 ## 2.0 (27 December 2026)
 
 **New**
