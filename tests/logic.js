@@ -27,6 +27,14 @@ const find = n => DB.items.find(i => i.name === n);
   const pt = find('Paper Tigers'); L.setEps(pt, ['11111111']); assert.deepEqual([pt.status, pt.seen], ['Done', 8]); L.setEps(pt, ['11111111', '000']); assert.deepEqual([pt.total, pt.seasons, pt.seen], [11, 2, 8]);
   // the last gap is filled when nothing comes after it
   const cb = find('Cherry Lane Bakery'); L.setEps(cb, ['0' + '1'.repeat(24), '1'.repeat(12)]); L.addTo(cb, 1); assert.equal(cb.seen, 37); assert(!L.epsOf(cb).join('').includes('0'));
+  // guides: packed types fit the seasons, blocks cover every episode once, the user's label wins, skipped ones are jumped over
+  reset(); for (const [id, t] of Object.entries(SEED.types)) { const i = DB.items.find(i => i.id === +id); assert.deepEqual(t.map(x => x.length), SEED.sizes[id] || [i.total], i.name); assert(/^[cf.]*$/.test(t.join(''))); }
+  const cover = (i, s) => L.blocks(i, s).flatMap(b => Array.from({ length: b.b - b.a + 1 }, (_, k) => b.a + k)), all = n => Array.from({ length: n }, (_, k) => k + 1);
+  const bc = find('Storm Courier'); L.setEps(bc, ['1'.repeat(75), '0'.repeat(75)]); bc.gd = []; assert.deepEqual(cover(bc, 0), all(75)); assert.deepEqual(L.nextOf(bc), { s: 1, e: 1 }); assert.deepEqual(L.blocks(bc, 0).find(b => b.a === 41), { s: 0, a: 41, b: 45, t: 'f' });
+  L.setBlock(bc, { s: 1, a: 1, b: 10, n: 'One', l: 'c' }); L.setBlock(bc, { s: 1, a: 4, b: 6, l: 'b' }); assert.deepEqual(cover(bc, 1), all(75)); assert.deepEqual(L.blocks(bc, 1).slice(0, 3).map(b => [b.a, b.b, b.n, b.l]), [[1, 3, 'One', 'c'], [4, 6, undefined, 'b'], [7, 10, 'One', 'c']]);
+  L.addTo(bc, 4); assert.equal(bc.seen, 79); assert.equal(L.epsOf(bc)[1].slice(0, 8), '11100010', '4 to 6 are skipped'); assert.equal(bc.total, 150); L.addTo(bc, 500); assert.equal(bc.seen, 147, 'skipped ones stay not watched'); assert.equal(L.nextOf(bc), null);
+  L.setBlock(bc, { s: 1, a: 4, b: 6 }); assert.equal(bc.gd.length, 2); assert.equal(L.nextOf(bc).e, 4); L.dropSeason(bc, 0); assert.deepEqual([bc.gd.map(b => b.s), L.typesOf(bc).length, L.typesOf(bc)[0].slice(0, 6), bc.seen], [[0, 0], 1, 'cccccc', 72]); assert.deepEqual(L.readBackup(JSON.stringify(DB)), JSON.parse(JSON.stringify(DB)));
+  assert(L.wrong({ list: 'anime', name: 'storm courier' }) && L.wrong({ list: 'anime', name: 'x', total: 3, seen: 4 }) && L.wrong({ name: '' }) && !L.wrong(bc));
   // a list from 2.0 gets the new settings, nothing else moves
   reset(); const v2 = JSON.parse(JSON.stringify(DB)); delete v2.set.places; const up = L.readBackup(JSON.stringify(v2)); assert.deepEqual(up.set.places, ['Crunchyroll', 'Netflix']); assert.deepEqual(up.items, v2.items);
   // Excel out and back in: an untouched copy changes nothing, an edited one brings exactly the edits

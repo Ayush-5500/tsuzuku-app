@@ -10,6 +10,7 @@ const snap = v => Math.min(10, Math.max(1, Math.round(v * 10) / 10)); // ratings
 /** Adds n episodes or chapters. Stops at the total, starts an "About To" show, finishes it at the last one. */
 function addTo(i, n) {
   if (i.guide) { for (let k = 0; k < n; k++) { const x = nextEp(); if (!x) break; mark(x.k, [x.e], true); } }
+  else if (i.gd && i.total) { const e = epsOf(i); for (let k = 0; k < n; k++) { const x = nextOf(i, e); if (!x) break; e[x.s] = e[x.s].slice(0, x.e - 1) + '1' + e[x.s].slice(x.e); } return setEps(i, e); }
   else i.seen = Math.max(0, i.total ? Math.min(i.total, (i.seen || 0) + n) : (i.seen || 0) + n);
   moved(i, n > 0);
 }
@@ -41,7 +42,40 @@ function setEps(i, eps) {
 }
 function dropSeason(i, k) {
   const names = Array.from({ length: i.seasons || 0 }, (_, j) => i.sNotes?.[j + 1]); names.splice(k, 1);
+  if (typesOf(i).length) i.types = typesOf(i).filter((_, j) => j !== k); if (i.gd) i.gd = i.gd.filter(b => b.s !== k).map(b => b.s > k ? { ...b, s: b.s - 1 } : b);
   setEps(i, epsOf(i).filter((_, j) => j !== k)); i.sNotes = Object.fromEntries(names.flatMap((n, j) => n ? [[j + 1, n]] : []));
+}
+
+// ---- the episode guide of any other anime. i.gd = the user's own blocks { s: season, a, b: first and last episode, n: name, l: label c g b }; having it, even empty, means the guide is on.
+// Episodes outside those blocks are grouped by the packed list: canon, filler (f, until the user says good or skip), or not known (.)
+const typesOf = i => i.types || SEED.types[i.id] || [];
+function blocks(i, s, eps = epsOf(i)) {
+  const len = eps[s]?.length || 0, t = typesOf(i)[s] || '', own = (i.gd || []).filter(b => b.s === s && b.a <= len).map(b => ({ ...b, b: Math.min(b.b, len), own: true })).sort((x, y) => x.a - y.a), out = [];
+  for (let e = 1, k = 0; e <= len;) {
+    if (own[k]?.a === e) { out.push(own[k]); e = own[k++].b + 1; continue; }
+    const c = t[e - 1] || '.', a = e, stop = own[k]?.a ?? len + 1; while (e < stop && (t[e - 1] || '.') === c) e++;
+    out.push({ s, a, b: e - 1, t: c });
+  }
+  return out;
+}
+/** What one episode of a block is: the user's label wins over the packed list. */
+const kindOf = (i, b, e) => b.l || typesOf(i)[b.s]?.[e - 1] || '.';
+/** Saves a block of the user. Older blocks give way where it lies over them. */
+function setBlock(i, x) {
+  i.gd = (i.gd || []).flatMap(b => b.s !== x.s || b.b < x.a || b.a > x.b ? [b] : [...(b.a < x.a ? [{ ...b, b: x.a - 1 }] : []), ...(b.b > x.b ? [{ ...b, a: x.b + 1 }] : [])]);
+  if (x.n || x.l) i.gd.push(x); i.t = Date.now();
+}
+/** The next one worth watching: after the last watched episode, else the first gap. Skipped blocks are jumped over. */
+function nextOf(i, eps = epsOf(i)) {
+  const all = eps.flatMap((x, s) => { const skip = (i.gd || []).filter(b => b.s === s && b.l === 'b'); return [...x].map((w, k) => ({ s, e: k + 1, w: w === '1', no: skip.some(b => b.a <= k + 1 && b.b > k) })); }), last = all.findLastIndex(x => x.w), ok = x => !x.w && !x.no;
+  const x = all.slice(last + 1).find(ok) || all.find(ok); return x ? { s: x.s, e: x.e } : null;
+}
+
+// ---- the same checks for the Edit page and the sheets. Returns what is wrong, or nothing.
+function wrong(d) {
+  if (!d.name) return 'Type the name first.';
+  if (d.total && d.seen > d.total) return `Watched (${d.seen}) is more than the total (${d.total}).`;
+  if (DB.items.some(i => i.id !== d.id && i.list === d.list && norm(i.name) && norm(i.name) === norm(d.name))) return 'This name is already in the list.';
 }
 
 // ---- Naruto guide: SEED.naruto holds the episode types and arcs, DB.guide only what the user changed or watched
@@ -237,4 +271,4 @@ function readBackup(text) {
     d.set = { ...SETTINGS, ...d.set }; for (const k in d.guide) d.guide[k].labels ||= {}; d.next = Math.max(d.next || 0, ...d.items.map(i => i.id + 1)); return d;
   } catch { return null; }
 }
-if (typeof module !== 'undefined') module.exports = { empty_, xlsx, readXlsx, planImport, applyImport, fresh, readBackup, exportTabs, addTo, animeHours, dramaHours, nextEp, goal, mark, labelOf, count, snap, of, seasonsOf, ymIn, when, TOPICS, zip, unzip, typeOf, epsOf, setEps, dropSeason };
+if (typeof module !== 'undefined') module.exports = { empty_, xlsx, readXlsx, planImport, applyImport, fresh, readBackup, exportTabs, addTo, animeHours, dramaHours, nextEp, goal, mark, labelOf, count, snap, of, seasonsOf, ymIn, when, TOPICS, zip, unzip, typeOf, epsOf, setEps, dropSeason, blocks, kindOf, setBlock, nextOf, wrong, typesOf };

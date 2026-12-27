@@ -1,5 +1,26 @@
 # What changed
 
+## 4.0 (27 December 2026)
+
+**New**
+
+- **Episode guide for any anime:** split a season into arcs, label them canon, good filler or skip, and see the next episode worth watching. It is optional for each anime
+- **Manga chapters:** every chapter as a number to tap
+- **Sheets inside the app:** each list as a grid. Edit a cell and the app follows, and the other way round. Open them from Settings, Lists
+- **Bounce** at the top and bottom of every page. Settings can turn it off
+
+**Fixed**
+
+- The bottom menu could come back empty after using the keyboard on the Add or Edit page
+- The resting menu bubble no longer has a blue shine
+
+**Good to know**
+
+- Only Naruto and the sample titles come with canon and filler filled in. For your own anime you set the labels by hand
+- Guides are saved in the backup file, but not in the Excel export
+
+Your list, ratings and settings from 1.0, 2.0 and 3.0 stay when you update.
+
 ## 3.0 (27 December 2026)
 
 **New**
